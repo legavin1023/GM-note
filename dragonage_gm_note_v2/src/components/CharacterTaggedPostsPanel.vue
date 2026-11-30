@@ -54,7 +54,7 @@
                 : openPost(post)
             "
           >
-            <img :src="url" alt="작품 첨부 이미지" loading="lazy" />
+            <PrivateImage :src="url" alt="작품 첨부 이미지" loading="lazy" />
             <span v-if="post.is_spoiler && !revealed[post.id]"
               >스포일러 · 눌러서 보기</span
             >

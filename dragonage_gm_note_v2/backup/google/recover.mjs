@@ -33,7 +33,7 @@ try {
       JSON.parse(await readFile(".google-backup.local.env", "utf8"))
         .GOOGLE_BACKUP_ENCRYPTION_KEY;
     const unique = new Map();
-    const roots=[];for(const name of ["latest","records"]){const path=join(input,name);if(await stat(path).then(s=>s.isDirectory()).catch(()=>false))roots.push(path);}
+    const roots=[];for(const name of ["latest","records","삭제보관"]){const path=join(input,name);if(await stat(path).then(s=>s.isDirectory()).catch(()=>false))roots.push(path);}
     const files=(await Promise.all((roots.length?roots:[input]).map(allFiles))).flat();
     for (const file of files) {
       if (!file.endsWith(".json")) continue;

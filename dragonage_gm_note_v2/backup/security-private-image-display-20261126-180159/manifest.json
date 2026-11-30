@@ -1,0 +1,139 @@
+{
+  "project": "D:\\00구글드라이브\\trpg\\TRPG\\드에\\추적 사이트\\GM 노트\\dragonage_gm_note_v2",
+  "files": [
+    {
+      "file": "src/main.js",
+      "beforeSha256": "4ef13c8472bc8419b8fd9d27e01d42b35e115f0dfb8fbe02178ca06a5505d48b",
+      "afterSha256": "0ae927db3298535a57e7e406b8e54e6225c5e6c9855e42d4c2a0ea6d4c1a600c"
+    },
+    {
+      "file": "docs/private-image-read.md",
+      "beforeSha256": "dafc277b1b15237f654e89545e3ed5b86057001641f964b53e9746a545233231",
+      "afterSha256": "a650c65413d31b7cc678e90b93791ee64368734a73a9022ed18d5a3afa01e019"
+    },
+    {
+      "file": "src/components/CharacterTaggedPostsPanel.vue",
+      "beforeSha256": "b1f2cf2359ab4581f1ce2932030822fe6ffb08b0f5d541302ca1fbaf404896d8",
+      "afterSha256": "1dcaf4c99254c2b368d50d77427a4650b58ec2b60189afbf378e9b06d6eeb62a"
+    },
+    {
+      "file": "src/components/TeamArtPreview.vue",
+      "beforeSha256": "ab6cf462565c33af10735eb9daf705304b80276a3ea33f7d53b3279a0e72145f",
+      "afterSha256": "a406698e7c1f2351e2bee24361dbd3f693ac600dc0ec850c2fdd53779e4c8d1b"
+    },
+    {
+      "file": "src/views/CharacterDetailView.vue",
+      "beforeSha256": "c512ae85abb4808be43506c87cce7022f472fa17c80457a024fd78ae662e361c",
+      "afterSha256": "4bde5d763664cb4db4dfa70f6b06f1d2e2d9e16efe54950014763e7c250ffee4"
+    },
+    {
+      "file": "src/views/CharactersView.vue",
+      "beforeSha256": "eb96f4ea6f0b3cc5fcfe71069cd608b2a1951e4da1104e61e6106f347ec38ea0",
+      "afterSha256": "9afdec7fd5d987852922394517e0265b2e3eceb3d48f32d0c0903d15970ccca4"
+    },
+    {
+      "file": "src/views/FreeBoardView.vue",
+      "beforeSha256": "224208f0e35f768aac383d604a234dd68fa7460f2efbd7d2e0db737df7369852",
+      "afterSha256": "3fe321a4af8dedcbab0175f40c336e8cb715654bba83abb6c87dce96ef3747a3"
+    },
+    {
+      "file": "src/views/GalleryView.vue",
+      "beforeSha256": "c224e8650c44e14cd5e7e101abe0e0c58f40204e55236a7ca48d9f783fcb2f34",
+      "afterSha256": "958bbfbac9f6742c14ba307022f70bb73b567f6f098a46ca343525783be562db"
+    },
+    {
+      "file": "src/views/HomeDashboardView.vue",
+      "beforeSha256": "7cc9ad21eebb41eb3ed9fa5861931fe08983b3f129d1bce29e1944416da84740",
+      "afterSha256": "75a2d24659c869cd6340798ca2aa3d5bb1afc41e9de4a0241ec81e8b8c0d8646"
+    },
+    {
+      "file": "src/views/NoticesView.vue",
+      "beforeSha256": "af1d369f6602ac3e9404dd1ac6800a42105d63703adc6aebdf82f5b02312c279",
+      "afterSha256": "b91325ba3f0c71052ebfe4f519409550a876a6842594b1b6f41f6383bce81b19"
+    },
+    {
+      "file": "src/views/NpcFeedbackView.vue",
+      "beforeSha256": "c900fc55b4368cebccb694a6d780724ce4976e198b7089b6ddbbd6d2645da292",
+      "afterSha256": "87fb48b0a63466fda9bb72d3081d34b6d83c5727f1f15ebb56201d632ea7d529"
+    },
+    {
+      "file": "src/views/ScenarioNpcsView.vue",
+      "beforeSha256": "ebe6150f1bdd75c8374920b7121aefe5c9e29c22e0cb9de07920abb5cc7145d9",
+      "afterSha256": "852bc55657006c3ca242b743dd3f5fed0ea955ed53a7632721d163999436c1f3"
+    },
+    {
+      "file": "src/views/ScenariosView.vue",
+      "beforeSha256": "45cc1fa5d13e0ce817aca632fa174ae3afed0d68faeb3d4715641fac6516d964",
+      "afterSha256": "3613865bc68f59b8ee2f8073392edba1de0f18ba32cda5503880ed0585f5e1a1"
+    },
+    {
+      "file": "src/views/TeamDetailView.vue",
+      "beforeSha256": "719f68579c59146e67291282e0183ef3cdae06ee04de01e48c664c1ae8227029",
+      "afterSha256": "4a791406e2591a4cdf82c76b83131a3e4a62906fd7cb7e71dbf5d6b987e6f0b2"
+    },
+    {
+      "file": "src/views/TeamsView.vue",
+      "beforeSha256": "e8637cdbaf28ab086381d027db37cff4e1fce9916840c7341ba0dba9959e725d",
+      "afterSha256": "b59f826c63a19e5b044e7d3a6c3da52d51746e0093b9c5af6c01f0c41992b862"
+    },
+    {
+      "file": "supabase/migration_drive_image_read.sql",
+      "beforeSha256": "7eb3aa9fedb80a3e8814aadb2f20dfc8c12961e939af6e1beb3c450ff11fdec3",
+      "afterSha256": "e872a9558b1ad4b2af799a00a6a9707234c4d662f39a1dba02c886d4fb08a75d"
+    },
+    {
+      "file": "tests/drive-image-read-sql.test.mjs",
+      "beforeSha256": "0614c7ce466d151aeb7f2b2171b8d6df32ff416540670cebadfc80fdde9b0f99",
+      "afterSha256": "313d6d0110cc22882cd70bc0406ec54a62b90a558f74516ab52da6cc7808d707"
+    },
+    {
+      "file": "src/services/privateImageReader.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d9f4adf01b845db72b089485768707b765f9ce496123c89b32399f89ee9ed739"
+    },
+    {
+      "file": "src/services/privateImages.js",
+      "beforeSha256": null,
+      "afterSha256": "8ef9bb601ff059e45a9b0efd2c329bee94fefa8d6c1e401da329a034d9f9a3cd"
+    },
+    {
+      "file": "src/components/privateImageOptions.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9799178d201af8a89528ad2299518c06d01499ca064d2a1018946bc835e5db3a"
+    },
+    {
+      "file": "src/components/PrivateImage.vue",
+      "beforeSha256": null,
+      "afterSha256": "019f96235b695b796412ed923d0dcc4b175ce5509a02290b640ad9d7c3942145"
+    },
+    {
+      "file": "tests/private-images.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d2bd96d66cac2c2480d221f46880acbeaec3abe12ae04e4d669b6e115b150c60"
+    },
+    {
+      "file": "docs/private-image-display.md",
+      "beforeSha256": null,
+      "afterSha256": "71cd75f8524e029d46dbd30c18ceda0deac1d006a60ab36a47cab37e3006de18"
+    }
+  ],
+  "backupVerified": true,
+  "verification": {
+    "tests": 173,
+    "passed": 172,
+    "failed": 0,
+    "skipped": 1,
+    "newFrontendTestsPassed": 15,
+    "sqlTokenHistoryTestPassed": true,
+    "eslintPassed": true,
+    "productionBuildPassed": true,
+    "performanceWarnings": 3,
+    "browserOrLiveTested": false,
+    "productionDeployed": false,
+    "googleSharingChanged": false,
+    "evidenceSha256": {
+      "tests-node.log": "1351124d47d2d232d000665dd19e390a4df3a13cdac2f8bb44d41c60955d8a36",
+      "build.log": "daeec704d59e286da0da7d824c9dbc4b9460fd191fd1035d1062a39d99a69bf8"
+    }
+  }
+}

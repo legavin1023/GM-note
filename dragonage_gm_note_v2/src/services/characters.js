@@ -155,9 +155,12 @@ export async function saveCharacter(character) {
  * 캐릭터 삭제
  */
 export async function deleteCharacter(characterId) {
-  const { error } = await supabase.from("users").delete().eq("id", characterId);
-
-  if (error) throw error;
+  const { data: character, error: readError } = await supabase.from("users").select("token_url").eq("id",characterId).maybeSingle();
+  if(readError)throw readError;
+  const { data, error } = await supabase.from("users").delete().eq("id",characterId).select("id");
+  if(error)throw error;
+  if(!data?.length)throw new Error("캐릭터 삭제 권한이 없습니다.");
+  if(character?.token_url){try{await deleteDriveImage(character.token_url);}catch{console.warn("[Character] image archive deferred; deletion is preserved in backup queue");}}
 }
 
 /**

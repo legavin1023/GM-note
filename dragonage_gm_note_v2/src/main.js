@@ -1,3 +1,4 @@
+import PrivateImage from "./components/PrivateImage.vue";
 import { createApp } from "vue";
 import App from "./App.vue";
 import router from "./router";
@@ -11,7 +12,12 @@ window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
 });
 
-createApp(App).use(store).use(router).use(supabasePlugin).mount("#app");
+createApp(App)
+  .component("PrivateImage", PrivateImage)
+  .use(store)
+  .use(router)
+  .use(supabasePlugin)
+  .mount("#app");
 registerPushWorker().catch(() => {
   /* subscription UI reports registration errors */
 });

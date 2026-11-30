@@ -58,7 +58,7 @@
               class="char-token"
               :title="char.character_name"
             >
-              <img
+              <PrivateImage
                 v-if="char.token_url"
                 :src="char.token_url"
                 :alt="char.character_name"

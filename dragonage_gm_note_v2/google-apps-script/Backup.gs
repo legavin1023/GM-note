@@ -88,6 +88,7 @@ function setupGoogleBackup() {
       JSON.stringify({
         spreadsheetUrl: ctx.book.getUrl(),
         folderUrl: ctx.root.getUrl(),
+        imageClassificationVersion: typeof GM_IMAGE_CLASSIFICATION_VERSION === "undefined" ? null : GM_IMAGE_CLASSIFICATION_VERSION,
         backupVersion: GM_BACKUP_VERSION,
       })
     );
@@ -239,13 +240,13 @@ function gmBackupAsset(ctx, asset, origin, category) {
   const matches = {hasNext:function(){return owned.length>0;},next:function(){return owned.shift();}};
   if (matches.hasNext()) {
     const existing = matches.next();
-    existing.moveTo(store);
+    gmBackupPlaceAsset(ctx,existing,category);
     gmBackupPrivate(existing);
     return gmBackupRegisterAsset(ctx, asset, existing);
   }
   // Plain row references can reuse the latest versioned original backup.
   // A known Storage revision must still match that exact revision.
-  if (asset.type !== "drive" && (!asset.revision || !asset.downloadUrl)) {
+  if (asset.type !== "drive") {
     const index = ctx.book.getSheetByName("파일목록");
     const keys =
       asset.type === "legacy"
@@ -300,6 +301,8 @@ function gmBackupAsset(ctx, asset, origin, category) {
   }
   const bytes = blob.getBytes(),
     sha = bytesDigest(bytes);
+  const reused = gmBackupSameContent(ctx,sha,bytes.length);
+  if(reused){gmBackupPlaceAsset(ctx,reused,category);return gmBackupRegisterAsset(ctx,asset,reused);}
   const file = store.createFile(blob.setName(name));
   gmBackupPrivate(file);
   file.setDescription(
@@ -313,6 +316,21 @@ function gmBackupAsset(ctx, asset, origin, category) {
   );
   return gmBackupRegisterAsset(ctx, asset, file);
 }
+
+function gmBackupPlaceAsset(ctx,file,category) {
+  if(typeof gmOrganizationPickCategory!=="function")return;
+  const parents=file.getParents(),prior=parents.hasNext()?parents.next().getName():"기타";
+  const chosen=gmOrganizationPickCategory(prior,category||"기타");file.moveTo(gmBackupSubfolder(ctx.assets,chosen));
+}
+function gmBackupSameContent(ctx,sha,size) {
+  const index=ctx.book.getSheetByName("파일목록");if(!index||index.getLastRow()<2)return null;
+  const seen={};for(const row of index.getRange(2,1,index.getLastRow()-1,6).getValues()){
+    if(row[3]!==sha||Number(row[4])!==size)continue;const m=String(row[2]).match(/\/d\/([\w-]+)/);if(!m||seen[m[1]])continue;seen[m[1]]=true;
+    const f=DriveApp.getFileById(m[1]);if(!f||f.isTrashed()||!gmDriveInside(f,ctx.assets.getId()))continue;gmBackupPrivate(f);const bytes=f.getBlob().getBytes();if(bytes.length===size&&bytesDigest(bytes)===sha)return f;
+  }
+  return null;
+}
+
 function gmBackupRegisterAsset(ctx, asset, file) {
   let meta;
   try {
@@ -331,47 +349,19 @@ function gmBackupRegisterAsset(ctx, asset, file) {
     };
     file.setDescription(JSON.stringify(meta));
   }
-  // Drive descriptions are lost in ZIP downloads, so keep a portable manifest too.
-  const manifestName = file.getName() + ".manifest.json";
-  const parents = file.getParents();
-  const store = parents.hasNext() ? parents.next() : ctx.assets;
-  const oldManifests = ctx.assets.getFilesByName(manifestName);
-  while(oldManifests.hasNext())oldManifests.next().moveTo(store);
-  if (!store.getFilesByName(manifestName).hasNext()) {
-    const manifest = {
-      format: "gm-note-asset-v1",
-      sourceKey: asset.key,
-      revision: asset.revision || null,
-      fileName: file.getName(),
-      driveFileId: file.getId(),
-      sha256: meta.sha256,
-      bytes: meta.bytes,
-      mimeType: file.getMimeType(),
-    };
-    const saved = store.createFile(
-      manifestName,
-      JSON.stringify(manifest),
-      MimeType.PLAIN_TEXT
-    );
-    gmBackupPrivate(saved);
+  const sheet = gmBackupSheet(ctx.book,"파일목록",["원본 경로","원본 버전","백업 파일","SHA-256","크기","저장 시각"]);
+  const rows=sheet.getLastRow()>1?sheet.getRange(2,1,sheet.getLastRow()-1,6).getValues():[];
+  const revision=asset.revision||"";
+  if(!rows.some(function(r){return r[0]===asset.key&&String(r[1])===revision&&r[2]===file.getUrl();})) {
+    const values=[asset.key,revision,file.getUrl(),meta.sha256,meta.bytes,new Date().toISOString()];gmBackupWrite(sheet,sheet.getLastRow()+1,values);rows.push(values);
   }
-  const sheet = gmBackupSheet(ctx.book, "파일목록", [
-    "원본 경로",
-    "원본 버전",
-    "백업 파일",
-    "SHA-256",
-    "크기",
-    "저장 시각",
-  ]);
-  if (!gmBackupFind(sheet, file.getUrl(), 3))
-    gmBackupWrite(sheet, sheet.getLastRow() + 1, [
-      asset.key,
-      asset.revision || "",
-      file.getUrl(),
-      meta.sha256,
-      meta.bytes,
-      new Date().toISOString(),
-    ]);
+  const sources=[];for(const r of rows)if(r[2]===file.getUrl())sources.push({sourceKey:r[0],revision:r[1]||null});
+  const manifestName=file.getName()+".manifest.json",parents=file.getParents(),store=parents.hasNext()?parents.next():ctx.assets;
+  const old=ctx.assets.getFilesByName(manifestName);while(old.hasNext())old.next().moveTo(store);
+  const manifest={format:"gm-note-asset-v1",sourceKey:meta.sourceKey||asset.key,revision:meta.revision||null,sources:sources,fileName:file.getName(),driveFileId:file.getId(),sha256:meta.sha256,bytes:meta.bytes,mimeType:file.getMimeType()};
+  const matches=store.getFilesByName(manifestName),content=JSON.stringify(manifest);
+  const saved=matches.hasNext()?matches.next():store.createFile(manifestName,content,MimeType.PLAIN_TEXT);
+  saved.setContent(content);gmBackupPrivate(saved);
   return {
     key: asset.key,
     id: file.getId(),
@@ -409,7 +399,7 @@ function gmBackupEvent(ctx, body) {
   gmBackupPrivate(archive);
   const assets = [];
   for (const asset of body.assets || [])
-    assets.push(gmBackupAsset(ctx, asset, body.storageOrigin, typeof gmOrganizationCategory === "function" ? gmOrganizationCategory(p.table,asset.key) : null));
+    assets.push(gmBackupAsset(ctx, asset, body.storageOrigin, typeof gmOrganizationCategory === "function" ? gmOrganizationRowCategory(p.table,p.after||p.before,asset.key) : null));
   gmBackupProjection(
     ctx,
     event,
@@ -532,17 +522,23 @@ function gmBackupHandle(body) {
     if (typeof body.secret !== "string" || body.secret !== secret)
       gmBackupFail("BACKUP_AUTH");
     lock = LockService.getUserLock();
-    if (!lock.tryLock(20000)) gmBackupFail("BACKUP_LOCK");
+    if (!lock.tryLock(typeof body.action==="string"&&body.action.indexOf("backupMigration")===0?1000:20000)) gmBackupFail("BACKUP_LOCK");
     const ctx = gmBackupContext(false);
     let result;
-    if (body.action === "backupEvent") result = gmBackupEvent(ctx, body);
+    if (typeof body.action === "string" && body.action.indexOf("backupMigration")===0) result=gmMigrationHandle(ctx,body);
+    else if (body.action === "backupEvent") result = gmBackupEvent(ctx, body);
     else if (body.action === "backupPart") result = gmBackupPart(ctx, body);
     else if (body.action === "backupComplete")
       result = gmBackupComplete(ctx, body);
+    else if (body.action === "backupRepairImageFolders")
+      result = {backup:gmOrganizationAssets(ctx,100),live:gmOrganizationLiveImages(ctx,100),deleted:0};
+    else if (body.action === "backupImageAudit")
+      result = gmOrganizationDuplicateAudit(ctx);
     else if (body.action === "backupStatus")
       result = {
         spreadsheetUrl: ctx.book.getUrl(),
         folderUrl: ctx.root.getUrl(),
+        imageClassificationVersion: typeof GM_IMAGE_CLASSIFICATION_VERSION === "undefined" ? null : GM_IMAGE_CLASSIFICATION_VERSION,
       };
     else gmBackupFail("BACKUP_FORMAT");
     return jsonResponse(

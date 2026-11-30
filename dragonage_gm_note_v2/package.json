@@ -13,7 +13,9 @@
     "backup:google:status": "node backup/google/status.mjs",
     "drive:prepare": "node scripts/diagnose-drive.mjs --prepare-paste",
     "drive:migrate": "node scripts/drive-migration/migrate.mjs",
-    "discord:watch-board": "node scripts/discord-board-watcher.cjs"
+    "discord:watch-board": "node scripts/discord-board-watcher.cjs",
+    "drive:reuse-backup": "node --use-system-ca --use-env-proxy scripts/drive-migration/from-backup.mjs",
+    "test:drive-reuse": "node --test tests/drive-backup-reuse.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

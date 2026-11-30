@@ -80,7 +80,7 @@
           :to="{ name: 'npc-feedback', params: { npcId: npc.id } }"
           class="npc-gallery-link"
         >
-          <img
+          <PrivateImage
             v-if="npc.token_url"
             :src="npc.token_url"
             :alt="`${npc.name} 토큰`"
@@ -113,7 +113,7 @@
         class="gallery-item card"
       >
         <div class="img-wrapper" @click="activeImage = img">
-          <img :src="img.url" :alt="img.caption || '이미지'" />
+          <PrivateImage :src="img.url" :alt="img.caption || '이미지'" />
           <div class="img-hover-overlay">🔍 크게 보기</div>
         </div>
         <div class="img-meta">
@@ -226,7 +226,7 @@
           tabindex="0"
           aria-label="이미지 스크롤"
         >
-          <img :src="activeImage.url" :alt="activeImage.caption" />
+          <PrivateImage :src="activeImage.url" :alt="activeImage.caption" />
         </div>
         <div class="lightbox-caption">
           <h3>{{ activeImage.caption || "이미지" }}</h3>

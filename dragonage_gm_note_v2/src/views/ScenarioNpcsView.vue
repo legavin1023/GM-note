@@ -48,7 +48,7 @@
             v-if="tokenPreview || draft.token_url"
             class="npc-token-preview-wrap"
           >
-            <img
+            <PrivateImage
               class="npc-token-preview"
               :src="tokenPreview || draft.token_url"
               alt="NPC 토큰 미리보기"
@@ -99,7 +99,7 @@
     </div>
     <div v-else class="npc-grid">
       <article v-for="npc in npcs" :key="npc.id" class="npc-card card">
-        <img
+        <PrivateImage
           v-if="npc.token_url"
           class="npc-token"
           :src="npc.token_url"
@@ -409,12 +409,17 @@ export default {
       )
         return;
       this.deletingId = npc.id;
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("scenario_npcs")
         .delete()
-        .eq("id", npc.id);
+        .eq("id", npc.id)
+        .select("id");
       if (error) this.error = `삭제하지 못했습니다: ${error.message}`;
-      else this.npcs = this.npcs.filter((item) => item.id !== npc.id);
+      else if(!data?.length) this.error = "NPC 삭제 권한이 없습니다.";
+      else {
+        this.npcs = this.npcs.filter((item) => item.id !== npc.id);
+        if(npc.token_url){try{await deleteDriveImage(npc.token_url);}catch{this.error="NPC는 삭제됐지만 이미지 삭제 보관을 완료하지 못했습니다.";}}
+      }
       this.deletingId = null;
     },
     hideBrokenToken(event) {

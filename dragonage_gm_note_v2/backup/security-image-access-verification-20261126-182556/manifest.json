@@ -1,0 +1,52 @@
+{
+  "project": "D:\\00구글드라이브\\trpg\\TRPG\\드에\\추적 사이트\\GM 노트\\dragonage_gm_note_v2",
+  "files": [
+    {
+      "file": "scripts/imageAccessProbe.mjs",
+      "beforeSha256": null,
+      "afterSha256": "589f1f42ff9308b51e75ec94e68b756a4dca0f899d63463d111fba81bcac9f6d"
+    },
+    {
+      "file": "scripts/verify-image-access.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4e3cf87bd51605497f56b998aa63ba9a9fea368960941e1779319bb4673bca57"
+    },
+    {
+      "file": "tests/image-access-probe.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a5fa8a915c2122128b0da76c3301bab5fba672b2c1f513aa9c956bbc2371ed20"
+    },
+    {
+      "file": "docs/private-image-access-verification.md",
+      "beforeSha256": null,
+      "afterSha256": "c004c119b4e3ec37bb075d627e563add61bdc8c01d0d25f169ec3a6c44af974e"
+    }
+  ],
+  "newFilesOnly": true,
+  "verification": {
+    "liveAnonymousFiles": 190,
+    "liveAnonymousImagePaths": 380,
+    "publicImageFiles": 190,
+    "publicImagePaths": 380,
+    "endpointCases": 6,
+    "endpointUnavailable": 6,
+    "localTestsPassed": 67,
+    "localTestsFailed": 0,
+    "localTestsSkipped": 0,
+    "realUserSessionTestsExecuted": false,
+    "realBrowserUiTestsExecuted": false,
+    "accessBlockingVerified": false,
+    "remoteMutations": 0,
+    "canvasTypecheckPassed": true,
+    "verificationToolEslintPassed": true
+  },
+  "evidenceSha256": {
+    "production-access-report.json": "78238dda51cea5435e2841dddbf2ac410c2c07c9d4f57367c4898cfcd58aa66b",
+    "live-run.log": "40015f6d843edd1af8a93bf55e10920905332a845375de52a60a171e4a099579",
+    "local-tests.log": "5ae9b213851f1a986ad5241c99879fe5b60ecbd5bd2bde6d1dc59111924dc407"
+  },
+  "canvas": {
+    "file": "C:\\Users\\legav\\.cursor\\projects\\d-00-trpg-TRPG-GM-dragonage-gm-note-v2\\canvases\\image-access-verification.canvas.tsx",
+    "sha256": "2f737a03ecc6df6a1f9d3fdd7d573c51e948e161dd172af56c89fc587532725a"
+  }
+}

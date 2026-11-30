@@ -29,7 +29,7 @@
           class="char-avatar"
           :style="{ backgroundColor: getTeamColor(char.team_id) }"
         >
-          <img
+          <PrivateImage
             v-if="char.token_url && !imageErrors[char.id]"
             :src="char.token_url"
             class="char-avatar-image"

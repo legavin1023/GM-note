@@ -116,7 +116,7 @@
               :title="`${npc.name} 평점과 댓글 보기`"
               :aria-label="`${npc.name} 평점과 댓글 보기`"
             >
-              <img
+              <PrivateImage
                 v-if="npc.token_url"
                 :src="npc.token_url"
                 :alt="npc.name"

@@ -63,7 +63,7 @@
       <div class="profile-sidebar card">
         <div class="avatar-wrapper">
           <div class="large-token" :style="{ backgroundColor: teamColor }">
-            <img
+            <PrivateImage
               v-if="character.token_url && !tokenImageFailed"
               :src="character.token_url"
               class="large-token-image"
@@ -112,7 +112,7 @@
               type="button"
               @click="selectHistoryToken"
             >
-              <img
+              <PrivateImage
                 :src="tokenHistory[tokenCursor].url"
                 alt="이전 토큰 미리보기"
               />

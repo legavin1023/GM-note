@@ -116,7 +116,7 @@
           @click="!isGM && openCharacterProfile(char)"
         >
           <div class="char-avatar" :style="{ backgroundColor: team.color }">
-            <img
+            <PrivateImage
               v-if="char.token_url && !imageErrors[char.id]"
               :src="char.token_url"
               class="char-avatar-image"
@@ -402,7 +402,7 @@
           :key="img.id"
           class="gallery-preview-item"
         >
-          <img :src="img.url" :alt="img.caption" />
+          <PrivateImage :src="img.url" :alt="img.caption" />
           <div class="gp-caption">{{ img.caption || "이미지" }}</div>
         </div>
         <div v-if="!teamImages.length" class="empty-state">
@@ -492,7 +492,7 @@
           class="profile-modal-token"
           :style="{ backgroundColor: team.color }"
         >
-          <img
+          <PrivateImage
             v-if="
               selectedCharacter.token_url && !imageErrors[selectedCharacter.id]
             "

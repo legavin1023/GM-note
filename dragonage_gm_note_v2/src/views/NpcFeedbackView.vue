@@ -10,7 +10,7 @@
     </div>
     <template v-else-if="npc">
       <article class="npc-summary card">
-        <img
+        <PrivateImage
           v-if="npc.token_url"
           :src="npc.token_url"
           :alt="`${npc.name} 토큰`"
@@ -100,7 +100,7 @@
         >
           <header>
             <div class="npc-comment-author">
-              <img
+              <PrivateImage
                 class="npc-comment-avatar"
                 :src="commentAvatar(comment)"
                 :alt="`${

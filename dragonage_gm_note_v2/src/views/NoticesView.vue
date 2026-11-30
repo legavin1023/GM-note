@@ -54,7 +54,7 @@
           </span>
           <span class="notice-card-meta">
             <span class="notice-author"
-              ><img
+              ><PrivateImage
                 :src="notice.author_avatar_url || defaultAvatar"
                 alt=""
                 @error="useDefaultAvatar"
@@ -135,7 +135,7 @@
         <header class="detail-heading">
           <h3>{{ notice.title }}</h3>
           <div class="detail-meta">
-            <img
+            <PrivateImage
               :src="notice.author_avatar_url || defaultAvatar"
               :alt="`${notice.author_name || '관리자'} 프로필`"
               @error="useDefaultAvatar"

@@ -1,0 +1,67 @@
+{
+  "project": "D:\\00구글드라이브\\trpg\\TRPG\\드에\\추적 사이트\\GM 노트\\dragonage_gm_note_v2",
+  "files": [
+    {
+      "file": "supabase/functions/drive-image-read/index.ts",
+      "beforeSha256": null,
+      "afterSha256": "43d2c7039528b68ec58b5c11930d97882a96555031cef0b5d8f88362ba177b91"
+    },
+    {
+      "file": "supabase/functions/drive-image-read/handler.mjs",
+      "beforeSha256": null,
+      "afterSha256": "44a51b0d33ac5b84395e37e3cfda79f400ed53d27d01a35abb4a54fc6faeaad4"
+    },
+    {
+      "file": "supabase/migration_drive_image_read.sql",
+      "beforeSha256": null,
+      "afterSha256": "7eb3aa9fedb80a3e8814aadb2f20dfc8c12961e939af6e1beb3c450ff11fdec3"
+    },
+    {
+      "file": "tests/drive-image-read.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a292d5724c5d9863f0186477bd23318f4aa002b446625c77432ea874293c2d27"
+    },
+    {
+      "file": "tests/drive-image-read-sql.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0614c7ce466d151aeb7f2b2171b8d6df32ff416540670cebadfc80fdde9b0f99"
+    },
+    {
+      "file": "docs/private-image-read.md",
+      "beforeSha256": null,
+      "afterSha256": "dafc277b1b15237f654e89545e3ed5b86057001641f964b53e9746a545233231"
+    },
+    {
+      "file": "supabase/functions/drive-image-upload/index.ts",
+      "beforeSha256": "1d760542d7a9d8983a93bc870de2f51a8bf5af653e168f874e587d4332af4ea5",
+      "afterSha256": "298879eefa55a2bc25fa087a6c896cd0acdffceb28e9d9e7040d64f1e72b584f"
+    },
+    {
+      "file": "supabase/functions/drive-image-upload/protocol.mjs",
+      "beforeSha256": "1c3e0a3c0caddd621df350eb492489231b8ea4fe042016411255c8ddfac25be7",
+      "afterSha256": "72e1ea4444b61f834d0f5ee72c33bfc3963e0e7e090fbc3c3769109662238a4f"
+    },
+    {
+      "file": "google-apps-script/Code.gs",
+      "beforeSha256": "8023a35d679bebb8c4b34b7aac100d629c638e44b16db9fff4965f5fca7c2ac3",
+      "afterSha256": "91b4efe710bcf85400b90451e0f802d3582417a92f9af97a2a4642cf609235e5"
+    },
+    {
+      "file": "supabase/config.toml",
+      "beforeSha256": "4d1db7a158c6904bc2066375a0d8221eefb9678f085edc9b9d14363f236275e0",
+      "afterSha256": "823a5075062b63ed45597a138c14e342f1648411765ec01d33600556197be2b8"
+    }
+  ],
+  "backupVerified": true,
+  "verification": {
+    "tests": 158,
+    "passed": 157,
+    "failed": 0,
+    "skipped": 1,
+    "newTestsPassed": 44,
+    "testLog": "tests-node.log",
+    "testLogSha256": "19c7f8b0a3ab6025ca1442be9431aae8afb858c4822ede24e5ee4498bdb120ce",
+    "productionDeployed": false,
+    "googleSharingChanged": false
+  }
+}

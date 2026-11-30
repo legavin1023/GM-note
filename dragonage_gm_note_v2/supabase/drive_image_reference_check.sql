@@ -12,6 +12,8 @@ BEGIN
     FROM information_schema.columns c
     JOIN information_schema.tables t USING(table_schema,table_name)
     WHERE c.table_schema='public' AND t.table_type='BASE TABLE'
+      -- Backup/outbox rows are historical evidence, not active image uses.
+      AND c.table_name !~ '^gm_backup_'
       AND c.udt_name IN ('text','varchar','json','jsonb','_text','_varchar')
   LOOP
     EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I.%I WHERE strpos(%I::text,$1)>0)',

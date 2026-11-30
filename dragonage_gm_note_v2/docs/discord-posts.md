@@ -3,7 +3,8 @@
 게시글도 현재 유효한 Discord 웹훅에 연결했습니다. 기본 대상은 공지 알림과 같은 채널입니다. 기존 만료된 `.env` 웹훅을 사용하는 PC 폴링 대신 Supabase에서 자동 발송합니다.
 
 - `team_art_posts` INSERT → `discord-posts-notification` → 큐 → `discord-posts` Edge Function.
-- 실제 게시글 내용/작성자와 `/GM-note/#/board/free?postId=…` 링크를 보냅니다. 스포일러 내용은 Discord에도 노출하지 않습니다.
+- 실제 게시글 내용/작성자와 `https://gm-note-henna.vercel.app/#/board/free?postId=…` 링크를 보냅니다. 스포일러 내용은 Discord에도 노출하지 않습니다.
+- 알림 주소 설정: `node --use-system-ca scripts/web-push-admin.cjs update-site-url`. 공통 `PUSH_SITE_URL`을 변경하므로 게시글·댓글 Web Push와 공지·캠페인 알림에도 같은 주소가 적용됩니다.
 - `DISCORD_POST_WEBHOOK_URL`은 Supabase 서버 Secret에만 저장합니다. 별도 값이 없으면 설치 도우미가 유효한 `DISCORD_NOTICE_WEBHOOK_URL`을 사용합니다.
 - `discord-post-retry` Cron으로 실패를 매분 재시도하며 기한은 큐 등록 후 24시간입니다. Discord 메시지 ID와 성공 기록을 저장하여 성공한 글은 다시 보내지 않습니다. 응답 유실 시 완전한 exactly-once는 보장하지 않습니다.
 - 기존 공지 발송/재시도와 Web Push 트리거는 유지됩니다. 과거 게시글을 일괄 재발송하지 않습니다.

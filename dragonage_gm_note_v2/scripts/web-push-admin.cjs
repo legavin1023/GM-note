@@ -5,10 +5,10 @@ const path = require("node:path");
 const os = require("node:os");
 const tls = require("node:tls");
 const { spawnSync } = require("node:child_process");
-const { createECDH, randomBytes } = require("node:crypto");
+const { createECDH, createHash, randomBytes } = require("node:crypto");
 const root = path.resolve(__dirname, "..");
 const projectRef = "cammbwzdpymunyobvszu";
-const siteUrl = "https://legavin1023.github.io/GM-note/";
+const siteUrl = "https://gm-note-henna.vercel.app/";
 const caFile = path.join(os.tmpdir(), "webpush-system-ca.pem");
 fs.writeFileSync(caFile, tls.getCACertificates("system").join("\n"));
 const cliEnv = {
@@ -66,7 +66,19 @@ const pushNames = [
 const action = process.argv[2];
 async function main() {
   try {
-    if (action === "migrate-board-freeze-delivery") {
+    if (action === "update-site-url") {
+      cli(["secrets", "set", "--project-ref", projectRef, `PUSH_SITE_URL=${siteUrl}`], false);
+      const remote = JSON.parse(cli(["secrets", "list", "--project-ref", projectRef], false));
+      const digest = createHash("sha256").update(siteUrl).digest("hex");
+      if (!remote.secrets.some((secret) => secret.name === "PUSH_SITE_URL" && (secret.digest || secret.value) === digest))
+        throw new Error("Remote notification site URL verification failed");
+      const existing = fs.existsSync(privateFile) ? fs.readFileSync(privateFile, "utf8") : "";
+      const line = `PUSH_SITE_URL=${siteUrl}`;
+      fs.writeFileSync(privateFile, /^PUSH_SITE_URL=.*$/m.test(existing)
+        ? existing.replace(/^PUSH_SITE_URL=.*$/m, line)
+        : `${existing.trimEnd()}\n${line}\n`);
+      console.log(`Notification site URL updated and verified: ${siteUrl}`);
+    } else if (action === "migrate-board-freeze-delivery") {
       queryFile("supabase/migration_push_team_freeze_compat.sql");
       queryFile("supabase/diagnostics_board_delivery.sql");
     } else if (action === "repair-board-freeze-delivery") {

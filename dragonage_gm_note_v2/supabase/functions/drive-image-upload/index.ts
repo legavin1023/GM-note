@@ -7,8 +7,8 @@ import {
   VERSION,
 } from "./protocol.mjs";
 
-const cors = {
-  "Access-Control-Allow-Origin": "https://legavin1023.github.io",
+const corsBase = {
+  Vary: "Origin",
   "Access-Control-Allow-Headers":
     "authorization, apikey, x-client-info, content-type, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -38,6 +38,18 @@ function apiKey() {
   );
 }
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const allowedOrigins = [
+    "https://legavin1023.github.io",
+    "https://gm-note-henna.vercel.app",
+  ];
+  const originAllowed = !origin || allowedOrigins.includes(origin);
+  const cors = {
+    ...corsBase,
+    ...(origin && originAllowed
+      ? { "Access-Control-Allow-Origin": origin }
+      : {}),
+  };
   const requestId = crypto.randomUUID();
   let stage = "request";
   const log = (fields: Record<string, unknown>) =>
@@ -54,6 +66,12 @@ Deno.serve(async (req: Request) => {
       { ...data, requestId, version: VERSION },
       { status, headers: cors }
     );
+  if (!originAllowed)
+    return send(403, {
+      ok: false,
+      code: "ORIGIN",
+      error: "허용되지 않은 사이트입니다.",
+    });
   if (req.method === "OPTIONS")
     return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST")
@@ -132,6 +150,17 @@ Deno.serve(async (req: Request) => {
       throw new DriveError("FORBIDDEN", "GM 권한이 필요합니다.", 403);
     if (action === "upload") {
       validateUpload(body);
+      if (Deno.env.get("DRIVE_IMAGE_READ_REGISTRY") !== "true")
+        throw new DriveError(
+          "PRIVATE_IMAGE_SETUP",
+          "비공개 이미지 등록 설정을 먼저 적용하세요.",
+          503
+        );
+      if (
+        Deno.env.get("DRIVE_IMAGE_READ_REGISTRY") === "true" &&
+        !["token", "npc", "gallery", "posts", "comments"].includes(body.kind)
+      )
+        throw new DriveError("IMAGE_SCOPE", "이미지 용도를 확인하세요.", 400);
       stage = "scope";
       if (gm.data !== true) {
         const context = await client.rpc("player_character_context");
@@ -204,6 +233,28 @@ Deno.serve(async (req: Request) => {
       if (referenced.data !== false)
         return send(200, { ok: true, retained: true, code: "FILE_REFERENCED" });
     }
+    if (action === "upload") {
+      stage = "private";
+      const privacy = await callGas(
+        setting("GAS_WEB_APP_URL"),
+        {
+          action: "privacyStatus",
+          secret: setting("GAS_SHARED_SECRET"),
+          requestId,
+          userId: auth.user.id,
+        },
+        { log }
+      );
+      if (
+        privacy.private !== true ||
+        privacy.privateImageVersion !== "gm-private-images-2026-11-26"
+      )
+        throw new DriveError(
+          "PRIVATE_IMAGE_SETUP",
+          "비공개 이미지 서버 배포를 확인하세요.",
+          503
+        );
+    }
     stage = "gas";
     const result = await callGas(
       setting("GAS_WEB_APP_URL"),
@@ -225,6 +276,39 @@ Deno.serve(async (req: Request) => {
       },
       { log }
     );
+    if (
+      action === "upload" &&
+      (result.private !== true ||
+        result.privateImageVersion !== "gm-private-images-2026-11-26")
+    )
+      throw new DriveError(
+        "PRIVATE_IMAGE_SETUP",
+        "이미지 비공개 상태를 확인하지 못했습니다.",
+        503
+      );
+    if (
+      action === "upload" &&
+      Deno.env.get("DRIVE_IMAGE_READ_REGISTRY") === "true"
+    ) {
+      stage = "registry";
+      const admin = createClient(url, setting("SUPABASE_SERVICE_ROLE_KEY"), {
+        auth: { persistSession: false },
+      });
+      const registered = await admin.rpc("register_drive_image_asset", {
+        p_file_id: result.id,
+        p_uploaded_by: auth.user.id,
+        p_kind: body.kind,
+        p_team_id: body.teamId || null,
+        p_campaign_id: body.campaignId || null,
+        p_character_id: body.characterId || null,
+      });
+      if (registered.error)
+        throw new DriveError(
+          "IMAGE_REGISTRY",
+          "이미지 권한을 등록하지 못했습니다. 같은 파일로 다시 시도해 주세요.",
+          503
+        );
+    }
     log({ stage: "complete", action });
     return send(
       200,

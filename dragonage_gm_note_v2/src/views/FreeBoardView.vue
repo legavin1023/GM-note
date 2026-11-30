@@ -208,7 +208,7 @@
                 :key="item.key"
                 class="preview-item"
               >
-                <img
+                <PrivateImage
                   :src="item.preview"
                   :alt="`첨부 이미지 ${index + 1} 미리보기`"
                 />
@@ -248,7 +248,7 @@
         class="post-card card"
       >
         <header class="post-author">
-          <img
+          <PrivateImage
             :src="post.avatar_url || defaultAvatar"
             :alt="`${post.nickname} 프로필`"
             @error="useDefaultAvatar"
@@ -416,7 +416,7 @@
                 :aria-label="`??? ??? ${index + 1} ??`"
                 @click="openImage(url)"
               >
-                <img :src="url" :alt="`??? ?? ??? ${index + 1}`" />
+                <PrivateImage :src="url" :alt="`??? ?? ??? ${index + 1}`" />
               </button>
             </div>
             <div
@@ -433,7 +433,7 @@
                 })`"
                 @click="movePostImage(post, -1)"
               >
-                <img :src="adjacentPostImage(post, -1)" alt="" />
+                <PrivateImage :src="adjacentPostImage(post, -1)" alt="" />
                 ↑ 이전
               </button>
               <button
@@ -444,7 +444,7 @@
                 @touchstart.passive="startPostImageSwipe(post, $event)"
                 @touchend.passive="endPostImageSwipe(post, $event)"
               >
-                <img
+                <PrivateImage
                   :src="post.image_urls[post.image_index]"
                   :alt="`게시글 첨부 이미지 ${post.image_index + 1}`"
                 />
@@ -462,7 +462,7 @@
                   })`"
                   @click="movePostImage(post, 1)"
                 >
-                  <img :src="adjacentPostImage(post, 1)" alt="" />
+                  <PrivateImage :src="adjacentPostImage(post, 1)" alt="" />
                   ↓ 다음
                 </button>
               </div>
@@ -480,7 +480,7 @@
               :key="comment.id"
               class="comment-row"
             >
-              <img
+              <PrivateImage
                 class="comment-avatar"
                 :src="comment.avatar_url || defaultAvatar"
                 :alt="`${comment.nickname} 프로필`"
@@ -507,7 +507,7 @@
                   aria-label="댓글 이미지 확대"
                   @click="openImage(comment.image_url)"
                 >
-                  <img :src="comment.image_url" alt="댓글 첨부 이미지" />
+                  <PrivateImage :src="comment.image_url" alt="댓글 첨부 이미지" />
                 </button>
               </div>
               <button
@@ -562,7 +562,7 @@
                       ×
                     </button></span
                   >
-                  <img
+                  <PrivateImage
                     v-if="commentDrafts[post.id].preview"
                     class="comment-preview"
                     :src="commentDrafts[post.id].preview"
@@ -619,7 +619,7 @@
         @click="lightboxUrl = null"
       >
         ×</button
-      ><img :src="lightboxUrl" alt="확대 이미지" />
+      ><PrivateImage :src="lightboxUrl" alt="확대 이미지" />
     </div>
   </section>
 </template>
@@ -1386,11 +1386,8 @@ export default {
 
       if (!supabasePaths.length) return;
 
-      const { error } = await supabase.storage
-        .from(BUCKET)
-        .remove(supabasePaths);
-
-      if (error) throw error;
+      // Legacy Supabase originals are preserved. The deletion event retains
+      // their original paths and backup links in the private deleted-record archive.
     },
     async createPost() {
       if (this.playerViewMode || this.posting || !this.canSubmitPost) return;

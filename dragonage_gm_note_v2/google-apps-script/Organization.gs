@@ -21,6 +21,69 @@ function gmOrganizationCategory(table, source) {
   if (/post-images\//.test(source)) return "게시글";
   return table && table.indexOf("auth.") === 0 ? "인증" : "기타";
 }
+
+const GM_IMAGE_CLASSIFICATION_VERSION = "gm-images-2026-11-17-r2";
+function gmOrganizationRowCategory(table,row,source) {
+  if(table==="images" && row && row.caption==="__character_token__")return "캐릭터";
+  return gmOrganizationCategory(table,source);
+}
+function gmOrganizationPickCategory(a,b) {
+  const rank={"캐릭터":100,"NPC":90,"댓글":60,"자유게시판":50,"게시글":40,"갤러리":30,"기타":0};
+  const x=Object.prototype.hasOwnProperty.call(rank,a)?a:"기타",y=Object.prototype.hasOwnProperty.call(rank,b)?b:"기타";
+  return rank[x]>=rank[y]?x:y;
+}
+function gmOrganizationImageFolders(root) {
+  const folders=[root];for(const name of ["캐릭터","NPC","갤러리","게시글","자유게시판","댓글","기타"]){const found=root.getFoldersByName(name);while(found.hasNext()){const f=found.next();if(!f.isTrashed())folders.push(f);}}
+  return folders;
+}
+function gmOrganizationImageBatch(ctx,root,scope,limit) {
+  const folders=gmOrganizationImageFolders(root),entries=[],props=PropertiesService.getScriptProperties(),key="GM_IMAGE_REPAIR_"+scope+"_R2";
+  const cursor=props.getProperty(key)||"",categories=gmOrganizationSourceCategories(ctx);let moved=0,scanned=0,last="",remaining=0;
+  for(const folder of folders){const files=folder.getFiles();while(files.hasNext()){const file=files.next();if(!file.isTrashed() && file.getId()>cursor)entries.push({file:file,parent:folder});}}
+  entries.sort(function(a,b){return a.file.getId()<b.file.getId()?-1:1;});
+  const deadline=Date.now()+45000;
+  for(const entry of entries){if(scanned>=(limit||100)||Date.now()>deadline){remaining++;continue;}
+    const f=entry.file,m=gmOrganizationRecordMeta(f);scanned++;last=f.getId();
+    if(scope==="ASSETS" ? m.app!=="GM-note-backup"||!m.sourceKey : m.app!=="GM-note")continue;
+    const source=scope==="ASSETS"?m.sourceKey:"drive/"+f.getId();
+    const category=categories[source] || (scope==="ASSETS"?gmOrganizationCategory("",source):gmOrganizationPickCategory(m.category,gmImageCategory(m.originalName)));
+    if(entry.parent!==root && entry.parent.getName()===category)continue;
+    const destination=scope==="ASSETS"?gmBackupSubfolder(root,category):gmImageFolder(root,category);
+    f.moveTo(destination);moved++;
+    if(scope==="LIVE"){m.category=category;gmOrganizationWriteMeta(f,m);}
+    else for(const folder of folders){const manifests=folder.getFilesByName(f.getName()+".manifest.json");while(manifests.hasNext())manifests.next().moveTo(destination);}
+  }
+  props.setProperty(key,remaining?last:"");
+  return {scope:scope,scanned:scanned,moved:moved,remaining:remaining};
+}
+function repairImageFolders() {
+  const lock=LockService.getUserLock();if(!lock.tryLock(20000))gmBackupFail("BACKUP_LOCK");
+  try{const ctx=gmBackupContext(false);const backup=gmOrganizationAssets(ctx,100),live=gmOrganizationLiveImages(ctx,100);console.info(JSON.stringify({component:GM_IMAGE_CLASSIFICATION_VERSION,backup:backup,live:live}));return {backup:backup,live:live};}
+  finally{lock.releaseLock();}
+}
+function gmOrganizationDuplicateAudit(ctx) {
+    const id=PropertiesService.getScriptProperties().getProperty("DRIVE_FOLDER_ID"),groups={};
+    for(const scope of [{name:"비공개 백업",root:ctx.assets,app:"GM-note-backup"},{name:"서비스 원본",root:id?DriveApp.getFolderById(id):null,app:"GM-note"}]){
+      if(!scope.root)continue;
+      for(const folder of gmOrganizationImageFolders(scope.root)){const files=folder.getFiles();while(files.hasNext()){const f=files.next(),m=gmOrganizationRecordMeta(f);if(f.isTrashed()||m.app!==scope.app||!/^image\//.test(f.getMimeType())||!/^\w{64}$/.test(m.sha256||""))continue;
+        const k=scope.name+"/"+m.sha256;(groups[k]||(groups[k]=[])).push({file:f,scope:scope.name,category:folder.getName()});
+      }}
+    }
+    const sheet=gmBackupSheet(ctx.book,"중복검토",["검사 키","범위","SHA-256","파일 수","파일 링크","판정","검사 시각"]);let count=0;
+    for(const k of Object.keys(groups).sort()){
+      const files=groups[k];if(files.length<2)continue;const verified={};
+      for(const item of files){const bytes=item.file.getBlob().getBytes(),hash=bytesDigest(bytes);(verified[hash]||(verified[hash]=[])).push(item);}
+      for(const hash of Object.keys(verified)){const copies=verified[hash];if(copies.length<2)continue;const groupKey=copies[0].scope+"/"+hash,found=gmBackupFind(sheet,groupKey,1);
+        gmBackupWrite(sheet,found?found.getRow():sheet.getLastRow()+1,[groupKey,copies[0].scope,hash,copies.length,copies.map(function(x){return x.file.getUrl();}).join("\n"),"실제 내용 동일 · 참조 확인 전 삭제 금지",new Date().toISOString()]);count++;
+      }
+    }
+    console.info(JSON.stringify({component:GM_IMAGE_CLASSIFICATION_VERSION,verifiedDuplicateGroups:count,deleted:0}));return {verifiedDuplicateGroups:count,deleted:0};
+}
+
+function auditDriveImageDuplicates() {
+  const lock=LockService.getUserLock();if(!lock.tryLock(20000))gmBackupFail("BACKUP_LOCK");
+  try{return gmOrganizationDuplicateAudit(gmBackupContext(false));}finally{lock.releaseLock();}
+}
 function gmOrganizationIndex(ctx) {
   return gmBackupSheet(ctx.book,"최신백업색인",["기록 해시","순서","파일 ID","분류","이벤트 ID","변경일","테이블"]);
 }
@@ -30,6 +93,12 @@ function gmOrganizationIndexRows(ctx) {
 }
 function gmOrganizationCategoryFolder(parent, category) { return gmBackupSubfolder(parent,category); }
 function gmOrganizationCurrent(ctx, category) { return gmOrganizationCategoryFolder(gmBackupSubfolder(ctx.root,"latest"),category); }
+function gmOrganizationDeleted(ctx,day,category) {
+  return gmBackupSubfolder(gmBackupSubfolder(gmBackupSubfolder(ctx.root,"삭제보관"),day),category);
+}
+function gmOrganizationLatestFolder(ctx,day,category,op) {
+  return op==="DELETE"?gmOrganizationDeleted(ctx,day,category):gmOrganizationCurrent(ctx,category);
+}
 function gmOrganizationHistory(ctx, day, category) {
   const folder=gmBackupSubfolder(ctx.records,day);
   folder.setDescription(JSON.stringify({app:"GM-note-backup-day-v1",day:day}));
@@ -53,12 +122,12 @@ function gmOrganizationRecordMeta(file) {
 function gmOrganizationWriteMeta(file, value) { file.setDescription(JSON.stringify(value)); }
 function gmOrganizationArchive(ctx,event,archive) {
   const p=event.payload,table=p.schema+"."+p.table;
-  const category=gmOrganizationCategory(p.schema==="auth"?table:p.table);
+  const category=gmOrganizationRowCategory(p.schema==="auth"?table:p.table,p.after||p.before);
   const key=gmBackupHash([p.dataset,table,JSON.stringify(p.key)].join("/"));
   const index=gmOrganizationIndex(ctx),found=gmBackupFind(index,key,1);
   const previous=found?index.getRange(found.getRow(),1,1,7).getValues()[0]:null;
   const day=gmOrganizationDay(p.at);
-  gmOrganizationWriteMeta(archive,{app:"GM-note-backup-record-v1",keyHash:key,sequence:String(event.sequence),category:category,day:day,table:table});
+  gmOrganizationWriteMeta(archive,{app:"GM-note-backup-record-v1",keyHash:key,sequence:String(event.sequence),category:category,day:day,table:table,op:p.op});
   if(previous && !gmBackupSequenceAtLeast(event.sequence,previous[1])) {
     archive.moveTo(gmOrganizationHistory(ctx,day,category)); return;
   }
@@ -67,7 +136,7 @@ function gmOrganizationArchive(ctx,event,archive) {
     if(old.isTrashed() || !gmDriveInside(old,ctx.root.getId())) gmBackupFail("BACKUP_LATEST_MISSING");
     old.moveTo(gmOrganizationHistory(ctx,String(previous[5]),String(previous[3])));
   }
-  archive.moveTo(gmOrganizationCurrent(ctx,category));
+  archive.moveTo(gmOrganizationLatestFolder(ctx,day,category,p.op));
   index.getRange(found?found.getRow():index.getLastRow()+1,1,1,7).setNumberFormat("@");
   gmBackupWrite(index,found?found.getRow():index.getLastRow()+1,[key,String(event.sequence),archive.getId(),category,event.eventId,day,table]);
 }
@@ -143,7 +212,7 @@ function gmOrganizationRetain(ctx,now) {
       const category=categories.next(),files=category.getFiles();
       while(files.hasNext() && removed<300) {
         const f=files.next(),m=gmOrganizationRecordMeta(f),current=latest[f.getId()];
-        if(current){f.moveTo(gmOrganizationCurrent(ctx,String(current[3])));protectedCount++;continue;}
+        if(current){f.moveTo(gmOrganizationLatestFolder(ctx,String(current[5]),String(current[3]),m.op));protectedCount++;continue;}
         if(m.app!=="GM-note-backup-record-v1"||m.day!==name||(!m.legacySafeHistory&&!keys[m.keyHash]))continue;
         gmBackupPrivate(f);f.setTrashed(true);removed++;
       }
@@ -156,34 +225,24 @@ function gmOrganizationRetain(ctx,now) {
 
 function gmOrganizationSourceCategories(ctx) {
   const byBackup={},result={},index=ctx.book.getSheetByName("파일목록");
-  if(index&&index.getLastRow()>1)for(const row of index.getRange(2,1,index.getLastRow()-1,6).getValues()){const m=String(row[2]).match(/\/d\/([\w-]+)/);if(m)byBackup[m[1]]=String(row[0]);}
+  if(index&&index.getLastRow()>1)for(const row of index.getRange(2,1,index.getLastRow()-1,6).getValues()){const m=String(row[2]).match(/\/d\/([\w-]+)/);if(m){const list=byBackup[m[1]]||(byBackup[m[1]]=[]);if(list.indexOf(String(row[0]))<0)list.push(String(row[0]));}}
   const titles={"캐릭터":"users","NPC":"scenario_npcs","갤러리":"images","게시글":"team_art_posts","댓글":"team_art_comments"};
   for(const sheet of ctx.book.getSheets()) {
     if(sheet.getLastRow()<2)continue;
     const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0];if(headers[0]!=="기록 키"||headers[5]!=="백업 이미지")continue;
-    const category=gmOrganizationCategory(titles[sheet.getName()]||sheet.getName().replace(/^public\./,""));
-    if(category==="기타")continue;
-    for(const row of sheet.getRange(2,6,sheet.getLastRow()-1,1).getValues())for(const raw of String(row[0]).match(/\/d\/[\w-]+/g)||[]){const key=byBackup[raw.slice(3)];if(key)result[key]=category;}
+    const table=titles[sheet.getName()]||sheet.getName().replace(/^public\./,"");
+    for(const row of sheet.getRange(2,1,sheet.getLastRow()-1,headers.length).getValues()){
+      const fields={};for(let i=6;i<headers.length;i++)fields[headers[i]]=row[i];
+      const category=gmOrganizationRowCategory(table,fields);if(category==="기타")continue;
+      for(const raw of String(row[5]).match(/\/d\/[\w-]+/g)||[])for(const key of byBackup[raw.slice(3)]||[])result[key]=gmOrganizationPickCategory(result[key],category);
+    }
   }
   return result;
 }
-function gmOrganizationAssets(ctx,limit) {
-  const files=ctx.assets.getFiles(),categories=gmOrganizationSourceCategories(ctx);let moved=0;
-  while(files.hasNext()&&moved<limit) {
-    const f=files.next(),meta=gmOrganizationRecordMeta(f);if(f.isTrashed()||meta.app!=="GM-note-backup"||!meta.sourceKey)continue;
-    const destination=gmBackupSubfolder(ctx.assets,categories[meta.sourceKey]||gmOrganizationCategory("",meta.sourceKey));
-    f.moveTo(destination);const sidecars=ctx.assets.getFilesByName(f.getName()+".manifest.json");while(sidecars.hasNext())sidecars.next().moveTo(destination);moved++;
-  }
-}
+function gmOrganizationAssets(ctx,limit) {return gmOrganizationImageBatch(ctx,ctx.assets,"ASSETS",limit);}
 function gmOrganizationLiveImages(ctx,limit) {
-  const id=PropertiesService.getScriptProperties().getProperty("DRIVE_FOLDER_ID");if(!id)return;
-  const root=DriveApp.getFolderById(id),files=root.getFiles(),categories=gmOrganizationSourceCategories(ctx);let moved=0;
-  while(files.hasNext()&&moved<limit) {
-    const f=files.next(),m=gmOrganizationRecordMeta(f);if(f.isTrashed()||m.app!=="GM-note")continue;
-    const suggested=categories["drive/"+f.getId()]||m.category||gmImageCategory(m.originalName);
-    const category=["캐릭터","NPC","갤러리","게시글","자유게시판","댓글","기타"].indexOf(suggested)>=0?suggested:"기타";
-    f.moveTo(gmImageFolder(root,category));m.category=category;gmOrganizationWriteMeta(f,m);moved++;
-  }
+  const id=PropertiesService.getScriptProperties().getProperty("DRIVE_FOLDER_ID");if(!id)return {scope:"LIVE",scanned:0,moved:0,remaining:0};
+  return gmOrganizationImageBatch(ctx,DriveApp.getFolderById(id),"LIVE",limit);
 }
 function gmOrganizationPruneSheet(ctx,now) {
   if(ctx.records.getFiles().hasNext())return;

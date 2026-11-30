@@ -1,0 +1,139 @@
+{
+  "project": "D:\\00구글드라이브\\trpg\\TRPG\\드에\\추적 사이트\\GM 노트\\dragonage_gm_note_v2",
+  "files": [
+    {
+      "file": "google-apps-script/Code.gs",
+      "beforeSha256": "91b4efe710bcf85400b90451e0f802d3582417a92f9af97a2a4642cf609235e5",
+      "afterSha256": "4668f23ccad52f99f0bb3184a3075ce16f971b4bcedd9226f6102bee3e78e279"
+    },
+    {
+      "file": "google-apps-script/Migration.gs",
+      "beforeSha256": "c327ab70bd7b37ba9277c5ef7275eb9f58ca33031f5014f6eef3c4e7a60aa06d",
+      "afterSha256": "d691ff64e32a041418520108c792decdd3e34b183da28fa1b43e90abc62895f6"
+    },
+    {
+      "file": "supabase/functions/drive-image-upload/index.ts",
+      "beforeSha256": "298879eefa55a2bc25fa087a6c896cd0acdffceb28e9d9e7040d64f1e72b584f",
+      "afterSha256": "6bc7e0fdfd390ade5ccbe1dc641da31ee131f8119a64f359775179843a18e2f7"
+    },
+    {
+      "file": "supabase/functions/drive-image-upload/protocol.mjs",
+      "beforeSha256": "72e1ea4444b61f834d0f5ee72c33bfc3963e0e7e090fbc3c3769109662238a4f",
+      "afterSha256": "3fdc5be446e1375925d1436897f30f0fa33a7a7dabadfaf31ebaa1e1cadd9ff3"
+    },
+    {
+      "file": "tests/drive-images.test.mjs",
+      "beforeSha256": "821f533769275f13b7fe7fd715e35a5783074f9ca4e57f650f63076da45491a8",
+      "afterSha256": "c0a15d2a0169edd1f37977febf28fa9c64f9e58a67eeaf500c2fc7ba70c348c7"
+    },
+    {
+      "file": "tests/drive-image-read.test.mjs",
+      "beforeSha256": "a292d5724c5d9863f0186477bd23318f4aa002b446625c77432ea874293c2d27",
+      "afterSha256": "3a3d570179d5c35316d7f8f4b8b3ad2cd5f8f002edbe3ca36179c45a8e0ede31"
+    },
+    {
+      "file": "scripts/drive-migration/public-check.mjs",
+      "beforeSha256": "850aa18bb46a6f8fa72ce33ab4d3c9891cecfd2bb8604843cc5d83211215874f",
+      "afterSha256": "8ad5b1e0371a57a83a9cf5d8f045aac3920e159187e26153262b55702d82af05"
+    },
+    {
+      "file": "scripts/drive-migration/complete-approved.mjs",
+      "beforeSha256": "dc530a335fd635269c9e2531a004706e7ecbf8dea79edadc71a65012c671e0ce",
+      "afterSha256": "8ad5b1e0371a57a83a9cf5d8f045aac3920e159187e26153262b55702d82af05"
+    },
+    {
+      "file": "backup/google/prepare.mjs",
+      "beforeSha256": "fcfb7f10f4f3ab22e0e57c555eac07ec5bacd05fc1b1a1a18446e58c40e08876",
+      "afterSha256": "d0ca31c9f509710a4524b7de072d8e2613e599417bb1af60957faeb87004b73b"
+    },
+    {
+      "file": "docs/drive-backup-reuse.md",
+      "beforeSha256": "6ec683fc7ca966b17ceb9d7fa7840a3889731a6005f561bc3be6c07c60583898",
+      "afterSha256": "e4dca08b03c93e05933e4023883d4e9351f7ec60af1bc26b43388e8db6e86fc7"
+    },
+    {
+      "file": "docs/drive-backup-reuse.ko.md",
+      "beforeSha256": "046d00a93a724159f3a4e3fa9e3380ac311a177f100b8a720bf1e304f56f8901",
+      "afterSha256": "d5754e50b6f0d093d8c81a2fc9f149a9fe3549fe675b0960697966dbe497f942"
+    },
+    {
+      "file": "docs/google-drive-images.md",
+      "beforeSha256": "cc2f079c103e207b93ef85c24fd851964f8de1966519a45afe8db883ecf2f884",
+      "afterSha256": "ec84bdb623cb55857ecca4040ca0a81b049597cbf1d1d8ff07d09a819e9bd3ae"
+    },
+    {
+      "file": "docs/private-image-read.md",
+      "beforeSha256": "a650c65413d31b7cc678e90b93791ee64368734a73a9022ed18d5a3afa01e019",
+      "afterSha256": "f1d0887612d5eaa3e822d93492d76a07f8a546f8c70fe7be20870bc2fc1c8c7b"
+    },
+    {
+      "file": "docs/private-image-display.md",
+      "beforeSha256": "71cd75f8524e029d46dbd30c18ceda0deac1d006a60ab36a47cab37e3006de18",
+      "afterSha256": "07462581d54de94526a7895398cce9b972bed37f8f0d266d7470109238dad37e"
+    },
+    {
+      "file": "google-apps-script/PrivateImages.gs",
+      "beforeSha256": null,
+      "afterSha256": "348406b1369d94b4505445b4f4d7d4ab71de9ec4b3787952e6ee02e8d18b7e4b"
+    },
+    {
+      "file": "scripts/private-images-preflight.mjs",
+      "beforeSha256": null,
+      "afterSha256": "41cb7fc4b8ecf76dacdef30c13bbad1163abfad7ac7bcea89cba0e3fe5a7624d"
+    },
+    {
+      "file": "tests/private-image-sharing.test.mjs",
+      "beforeSha256": null,
+      "afterSha256": "278bb088870d739810b57704a79db59c0111855b7befb76874511404224e72c0"
+    },
+    {
+      "file": "docs/private-image-sharing.md",
+      "beforeSha256": null,
+      "afterSha256": "81e0a95937281a79272f64e900e346964ca4636e6182c78d853c412434672c5d"
+    },
+    {
+      "file": "tests/google-backup.test.mjs",
+      "beforeSha256": "6c096337911744d9e545f4c7f8ec7a735036b46435e5cb53bbf5ee72ae17c521",
+      "afterSha256": "f2d9b114538ef50eee919aaafd012bfeebc119abc0d1baf4d55855cebc158ef7"
+    },
+    {
+      "file": "data/drive-diagnostics/Code-with-backup.gs",
+      "beforeSha256": "2b404195900791ff0c76a6080204efecd15d5f08ab8662e3f669271e6ec28d44",
+      "afterSha256": "1349e8e5ab60e89b9ac3f738ef32124aee5dd53b4dc5b40395f88a4bc22e5822"
+    },
+    {
+      "file": "data/drive-diagnostics/google-backup.paste.ts",
+      "beforeSha256": "6f111aa9429a4c4bdd6a6e8cc479afeb8613639b20ebc944875ca5326a1bfe78",
+      "afterSha256": "97e7aadb5f391e0664cd678db3f1aacda8ea5df81104ef5348fe234d22b320a6"
+    },
+    {
+      "file": "data/drive-diagnostics/drive-image-upload.paste.ts",
+      "beforeSha256": "28ba588843330ab6727c60afeffba7ebb591ef0d77610021715831d391648b66",
+      "afterSha256": "647cff5c80586a7cd9260314ad294b040f8c89d137a80b0b648f822e32f1c016"
+    }
+  ],
+  "backupVerified": true,
+  "verification": {
+    "tests": 183,
+    "passed": 182,
+    "failed": 0,
+    "skipped": 1,
+    "combinedGasParsed": true,
+    "generatedEdgeSourcesParsed": true,
+    "preflightEslintPassed": true,
+    "productionInspectedReadOnly": true,
+    "referencedDriveFiles": 190,
+    "unregisteredReferencedFiles": 190,
+    "productionReadEndpointStatus": 404,
+    "driveAclAudited": false,
+    "driveAclMutations": 0,
+    "productionDatabaseMutations": 0,
+    "productionDeployed": false,
+    "readyToRevokeSharing": false,
+    "localPrivateConfigPreserved": true
+  },
+  "evidenceSha256": {
+    "tests-node.log": "5052e7a8e99f9b1c3d5dec00a47a42c3dd637be6123a86d2b8a05b1c2054f8f3",
+    "production-readonly-preflight.json": "fc52a8e373329651458254c889188090b78991a319ebf4c194b642f9ee15ed04"
+  }
+}

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <section class="home-dashboard">
     <header class="home-heading">
       <div>
@@ -78,7 +78,7 @@
             :to="postLink(post.team_id)"
           >
             <div class="preview-author">
-              <img
+              <PrivateImage
                 :src="post.avatar_url || defaultAvatar"
                 alt=""
                 @error="useDefaultAvatar"
@@ -99,7 +99,7 @@
                 <span class="work-excerpt">{{
                   excerpt(post.content) || "이미지 작품"
                 }}</span>
-                <img
+                <PrivateImage
                   v-if="imageUrl(post)"
                   class="work-thumb"
                   :src="imageUrl(post)"
@@ -153,7 +153,7 @@
             :to="postLink(comment.post?.team_id)"
           >
             <div class="preview-author">
-              <img
+              <PrivateImage
                 :src="comment.avatar_url || defaultAvatar"
                 alt=""
                 @error="useDefaultAvatar"

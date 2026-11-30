@@ -16,3 +16,12 @@ verify_jwt = false
 # Private database worker: validates a time-limited HMAC inside the function.
 [functions.google-backup]
 verify_jwt = false
+
+# The function validates Supabase JWTs with auth.getUser and existing role/scope RPCs.
+# Let application responses retain the same per-origin CORS headers on auth errors.
+[functions.drive-image-upload]
+verify_jwt = false
+
+# Validates the JWT, sealed asset registry and caller-RLS references internally.
+[functions.drive-image-read]
+verify_jwt = false

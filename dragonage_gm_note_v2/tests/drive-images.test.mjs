@@ -193,11 +193,14 @@ function gasHarness(options = {}) {
     return { hasNext: () => i < array.length, next: () => array[i++] };
   };
   const categories = [];
+  function subfolder(parent,name){const child={getId:()=>parent.getId()+"/"+name,getName:()=>name,getSharingAccess:()=>options.publicCategory?1:0,getParents:()=>iterator([parent]),createFile:(blob)=>folder.createFile(blob),getFoldersByName:(n)=>iterator(categories.filter(x=>x.parent===child&&x.getName()===n)),createFolder:(n)=>subfolder(child,n),parent:parent};categories.push(child);return child;}
   const folder = {
     getId: () => "folder-test",
     getName: () => "private-folder",
-    getFoldersByName: (name) => iterator(categories.filter(x=>x.getName()===name)),
-    createFolder: (name) => { const child={getId:()=>"category-"+name,getName:()=>name,getParents:()=>iterator([folder]),createFile:(blob)=>folder.createFile(blob)};categories.push(child);return child;},
+    getSharingAccess: () => options.publicRoot ? 1 : 0,
+    getParents: () => iterator([]),
+    getFoldersByName: (name) => iterator(categories.filter(x=>x.parent===folder&&x.getName()===name)),
+    createFolder: (name) => subfolder(folder,name),
     getFilesByName: (name) =>
       iterator(files.filter((f) => f.name === name && !f.trashed)),
     createFile: (blob) => {
@@ -223,7 +226,9 @@ function gasHarness(options = {}) {
           this.description = v;
         },
         getParents() {return iterator([this.parent]);},
-        setSharing() {
+        getSharingAccess() { return this.sharing || 0; },
+        setSharing(access,permission) {
+          assert.equal(access,0); assert.equal(permission,1); this.sharing=access;
           if (options.failShare) throw new Error("private policy detail");
         },
         getBlob: () => ({ getBytes: () => blob.bytes }),
@@ -254,7 +259,7 @@ function gasHarness(options = {}) {
       }),
     },
     DriveApp: {
-      Access: { ANYONE_WITH_LINK: 1 },
+      Access: { ANYONE_WITH_LINK: 1, PRIVATE: 0 },
       Permission: { VIEW: 1 },
       getFolderById: () => {
         if (options.failFolder) throw new Error("private permission");
@@ -272,6 +277,7 @@ function gasHarness(options = {}) {
     },
     Utilities: {
       base64Decode: (s) => [...Buffer.from(s, "base64")],
+      formatDate: (d,tz) => new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d),
       newBlob: (bytes, mimeType, name) => ({ bytes, mimeType, name }),
       DigestAlgorithm: { SHA_256: "SHA256" },
       computeDigest: (_, bytes) => [
@@ -339,7 +345,7 @@ test("sharing failure is retryable without duplicate creation", () => {
   assert.equal(h.post({}).ok, true);
   assert.equal(h.files.length, 1);
 });
-test("Apps Script blocks a different owner and allows own-file trash", () => {
+test("Apps Script blocks a different owner and archives an unreferenced own file without trash", () => {
   const h = gasHarness();
   const result = h.post({});
   assert.equal(
@@ -349,7 +355,8 @@ test("Apps Script blocks a different owner and allows own-file trash", () => {
   );
   assert.equal(h.files[0].trashed, false);
   assert.equal(h.post({ action: "delete", id: result.id }).ok, true);
-  assert.equal(h.files[0].trashed, true);
+  assert.equal(h.files[0].trashed, false);
+  assert.equal(h.files[0].parent.parent.parent.getName(),"삭제보관");
 });
 
 const edgeCode = stripTypeScriptTypes(
@@ -373,6 +380,7 @@ function edgeHarness(options = {}) {
     SUPABASE_SERVICE_ROLE_KEY: "private-service",
     GAS_SHARED_SECRET: "private-test-secret",
     GAS_WEB_APP_URL: gasUrl,
+    DRIVE_IMAGE_READ_REGISTRY: options.registryDisabled ? undefined : "true",
   };
   const client = {
     auth: {
@@ -417,9 +425,9 @@ function edgeHarness(options = {}) {
     Response,
     TextDecoder,
     ...protocol,
-    callGas: async () => {
-      called++;
-      return { ok: true, id, version: protocol.VERSION };
+    callGas: async (_url,body) => {
+      if(body.action!=="privacyStatus")called++;
+      return { ok: true, id, version: protocol.VERSION, private:!options.publicGas, privateImageVersion:options.oldGas?null:"gm-private-images-2026-11-26" };
     },
     createClient: (_url, key, opts) => {
       if (key === "private-service") adminCalled++;
@@ -436,12 +444,13 @@ function edgeHarness(options = {}) {
     run: async (
       body = upload,
       authorization = "Bearer valid-user-token",
-      method = "POST"
+      method = "POST",
+      origin = null
     ) => {
       const response = await handler(
         new Request("https://edge.invalid", {
           method,
-          headers: { Authorization: authorization },
+          headers: { Authorization: authorization, ...(origin ? { Origin: origin } : {}) },
           ...(method === "POST"
             ? { body: typeof body === "string" ? body : JSON.stringify(body) }
             : {}),
@@ -449,6 +458,7 @@ function edgeHarness(options = {}) {
       );
       return {
         status: response.status,
+        headers: Object.fromEntries(response.headers.entries()),
         body: response.status === 204 ? null : await response.json(),
       };
     },
@@ -529,7 +539,7 @@ test("NPC images require a server-verified GM and an accessible campaign", async
   assert.equal(missing.called(), 0);
 });
 
-test("Edge retains referenced files and calls privileged reference check only on delete", async () => {
+test("Edge retains referenced files and separately registers new private uploads", async () => {
   const h = edgeHarness({ referenced: true });
   const result = await h.run({ action: "delete", id });
   assert.equal(result.status, 200);
@@ -537,8 +547,8 @@ test("Edge retains referenced files and calls privileged reference check only on
   assert.equal(h.called(), 0);
   assert.equal(h.adminCalled(), 1);
   const uploading = edgeHarness();
-  await uploading.run(upload);
-  assert.equal(uploading.adminCalled(), 0);
+  assert.equal((await uploading.run({...upload,kind:"posts"})).status,200);
+  assert.equal(uploading.adminCalled(), 1);
 });
 test("migration rewrites encoded URLs, arrays, JSON and embedded content without touching unrelated URLs", () => {
   const objects = [
@@ -833,4 +843,35 @@ test("public originals are classified without changing IDs, retry ownership or d
   assert.equal(h.post({action:"inspect",id:first.id}).ok,true);assert.equal(h.post({action:"delete",id:first.id,userId:"other-user-123456789"}).code,"GAS_FORBIDDEN");
   assert.equal(h.post({action:"delete",id:first.id}).ok,true);
  }
+});
+
+test("a deleted Drive image keeps its ID and bytes in deleted storage and an intentional same-operation re-upload reactivates it",()=>{
+ const h=gasHarness(),first=h.post({name:"gmcat_token__portrait.png"}),id=first.id;
+ const deleted=h.post({action:"delete",id});assert.equal(deleted.ok,true);assert.equal(deleted.archived,true);assert.equal(deleted.trashed,false);const timestamp=deleted.deletedAt;
+ assert.equal(h.post({action:"delete",id}).deletedAt,timestamp);assert.equal(h.files[0].id,id);assert.equal(h.post({action:"inspect",id}).sha256,hash(Buffer.from(png,"base64")));
+ assert.equal(h.post({name:"gmcat_token__portrait.png"}).id,id);assert.equal(h.files[0].parent.getName(),"캐릭터");assert.equal(JSON.parse(h.files[0].description).deletedAt,undefined);
+});
+test("the Vercel production origin retains authentication requirements and unrelated sites cannot request archival",async()=>{
+ const h=edgeHarness(),origin="https://gm-note-henna.vercel.app";
+ const preflight=await h.run({},"","OPTIONS",origin);assert.equal(preflight.status,204);assert.equal(preflight.headers["access-control-allow-origin"],origin);
+ assert.equal((await h.run({action:"delete",id},"","POST",origin)).status,401);
+ const denied=await h.run({action:"delete",id},"Bearer valid-user-token","POST","https://unrelated.example");assert.equal(denied.status,403);assert.equal(h.called(),0);
+});
+test('Apps Script accepts verified migrated owners only on migration metadata and continues to deny other users',()=>{
+ const h=gasHarness(),result=h.post({}),file=h.files[0],meta=JSON.parse(file.description);
+ file.description=JSON.stringify({...meta,userId:'original-owner',ownerIds:['verified-auth-owner']});
+ assert.equal(h.post({action:'inspect',id:result.id,userId:'verified-auth-owner'}).code,'GAS_FORBIDDEN');
+ file.description=JSON.stringify({...meta,userId:'original-owner',migration:true,ownerIds:['verified-auth-owner']});
+ assert.equal(h.post({action:'inspect',id:result.id,userId:'verified-auth-owner'}).ok,true);
+ assert.equal(h.post({action:'inspect',id:result.id,userId:'unrelated-auth-user'}).code,'GAS_FORBIDDEN');
+});
+
+
+test("new and retried uploads stay private; public destination or root fails before creation", () => {
+  const h=gasHarness();const a=h.post({});assert.equal(a.private,true);assert.equal(a.privateImageVersion,"gm-private-images-2026-11-26");assert.equal(h.files[0].getSharingAccess(),0);
+  assert.equal(h.post({}).id,a.id);assert.equal(h.files.length,1);
+  for(const options of [{publicRoot:true},{publicCategory:true}]){const denied=gasHarness(options);assert.equal(denied.post({}).ok,false);assert.equal(denied.files.length,0);}
+});
+test("uploads fail closed before writing to an old/public GAS deployment or without registry", async () => {
+  for(const options of [{oldGas:true},{publicGas:true},{registryDisabled:true}]){const h=edgeHarness(options);const r=await h.run({...upload,kind:"posts"});assert.equal(r.status,503);assert.equal(h.called(),0);assert.equal(h.adminCalled(),0);}
 });

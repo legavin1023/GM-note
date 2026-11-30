@@ -1,4 +1,6 @@
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+// Existing legacy images may exceed the current upload limit.
+export const MAX_READ_IMAGE_BYTES = 16 * 1024 * 1024;
 export function driveFileId(value) {
   try {
     const url = new URL(value);

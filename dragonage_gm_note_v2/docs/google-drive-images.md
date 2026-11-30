@@ -1,3 +1,5 @@
+> Legacy public-image instructions are retired as of 2026-11-26. Follow [private-image-sharing.md](private-image-sharing.md). Do not redeploy old public-sharing code or run the old public migration pipeline.
+
 # GM-note 이미지 저장소 적용 및 복구
 
 현재 상태: 로컬 구현과 모의 테스트를 완료했습니다. 운영 Edge/GAS의 배포 버전, 비밀값 일치, 폴더 권한, 실제 업로드 및 브라우저 표시는 아직 확인하지 못했습니다. CLI 및 Endpoint 진단은 네트워크 연결 오류로 끝났습니다. 기존 Storage 원본과 운영 DB에는 변경을 실행하지 않았습니다.

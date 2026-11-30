@@ -12,7 +12,7 @@
           :key="character.id"
           class="token-card card"
         >
-          <img
+          <PrivateImage
             :src="character.token_url"
             :alt="`${character.character_name || '캐릭터'} 토큰`"
           />
@@ -50,7 +50,7 @@
       <div v-else class="art-grid">
         <article v-for="post in posts" :key="post.id" class="art-card card">
           <div class="art-author">
-            <img
+            <PrivateImage
               class="art-author-avatar"
               :src="post.avatar_url || defaultAvatar"
               :alt="`${post.nickname || '사용자'} 프로필`"
@@ -81,7 +81,7 @@
             <p v-if="post.content" class="art-content">
               <AutoLinkText :text="post.content" />
             </p>
-            <img
+            <PrivateImage
               v-for="(url, index) in post.image_urls"
               :key="`${post.id}-${index}`"
               :src="url"
@@ -101,7 +101,7 @@
               :key="comment.id"
               class="preview-comment"
             >
-              <img
+              <PrivateImage
                 :src="comment.avatar_url || defaultAvatar"
                 :alt="`${comment.nickname || '사용자'} 프로필`"
                 @error="useDefaultAvatar"

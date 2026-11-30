@@ -49,8 +49,10 @@ const messages = {
   GAS_CREATE:
     "Drive 파일 생성에 실패했습니다. 실행 계정의 권한과 저장 용량을 확인하세요.",
   GAS_SHARE:
-    "Drive 파일의 공개 링크 설정에 실패했습니다. 계정의 공유 정책을 확인하세요.",
-  GAS_FORBIDDEN: "이 Drive 파일을 삭제할 권한이 없습니다.",
+    "Drive 파일의 비공개 설정에 실패했습니다. 폴더 권한과 조직 정책을 확인하세요.",
+  GAS_READ: "Drive 이미지를 읽지 못했습니다.",
+  GAS_PRIVATE: "이미지 또는 상위 폴더의 비공개 설정을 확인하세요.",
+  GAS_FORBIDDEN: "이 Drive 파일에 접근할 권한이 없습니다.",
   GAS_DELETE: "Drive 파일을 휴지통으로 이동하지 못했습니다.",
   GAS_VALIDATION: "Apps Script가 이미지 요청을 거부했습니다.",
   GAS_INTERNAL:
@@ -64,7 +66,12 @@ export function driveUrl(id) {
 export async function callGas(
   url,
   payload,
-  { fetcher = fetch, timeout = 55000, log = (_fields) => {} } = {}
+  {
+    fetcher = fetch,
+    timeout = 55000,
+    log = (_fields) => {},
+    maxResponseBytes = 32768,
+  } = {}
 ) {
   let target;
   try {
@@ -133,7 +140,7 @@ export async function callGas(
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 32768) {
+      if (bytes > maxResponseBytes) {
         await reader.cancel();
         throw new DriveError(
           "GAS_NOT_JSON",

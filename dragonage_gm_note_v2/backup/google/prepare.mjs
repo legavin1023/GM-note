@@ -27,7 +27,7 @@ try {
 await mkdir("data/drive-diagnostics", { recursive: true });
 const gas = (
   await Promise.all(
-    ["google-apps-script/Code.gs", "google-apps-script/Backup.gs", "google-apps-script/Organization.gs"].map((p) =>
+    ["google-apps-script/Code.gs", "google-apps-script/Backup.gs", "google-apps-script/Organization.gs", "google-apps-script/Migration.gs", "google-apps-script/PrivateImages.gs"].map((p) =>
       readFile(p, "utf8")
     )
   )

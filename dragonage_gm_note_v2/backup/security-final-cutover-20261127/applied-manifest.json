@@ -1,0 +1,78 @@
+[
+  {
+    "path": "google-apps-script/Code.gs",
+    "sha256": "c3608a77f76bfcb451e9f106b67e75085cac816c93e2bfe9a96cca20cc8f01d1"
+  },
+  {
+    "path": "supabase/functions/drive-image-read/handler.mjs",
+    "sha256": "51a4c806412553b81f8ec32b3833b5997c86ab928c6be95d291482b745a9f755"
+  },
+  {
+    "path": "supabase/functions/drive-image-read/index.ts",
+    "sha256": "43d2c7039528b68ec58b5c11930d97882a96555031cef0b5d8f88362ba177b91"
+  },
+  {
+    "path": "supabase/functions/drive-image-upload/index.ts",
+    "sha256": "6bc7e0fdfd390ade5ccbe1dc641da31ee131f8119a64f359775179843a18e2f7"
+  },
+  {
+    "path": "supabase/functions/drive-image-upload/protocol.mjs",
+    "sha256": "3fdc5be446e1375925d1436897f30f0fa33a7a7dabadfaf31ebaa1e1cadd9ff3"
+  },
+  {
+    "path": "supabase/migration_drive_image_read.sql",
+    "sha256": "e872a9558b1ad4b2af799a00a6a9707234c4d662f39a1dba02c886d4fb08a75d"
+  },
+  {
+    "path": "src/services/driveImageProtocol.mjs",
+    "sha256": "947051e7c0b43b7d50fae16921cc8476099d40c4ff580b5b0d4f23c57c99ba3c"
+  },
+  {
+    "path": "src/services/privateImageReader.mjs",
+    "sha256": "5810c44c290a9b028e470699bfea7b4b329a127f2fb20a280938f56bda2d7625"
+  },
+  {
+    "path": "src/services/privateImages.js",
+    "sha256": "8ef9bb601ff059e45a9b0efd2c329bee94fefa8d6c1e401da329a034d9f9a3cd"
+  },
+  {
+    "path": "src/components/PrivateImage.vue",
+    "sha256": "019f96235b695b796412ed923d0dcc4b175ce5509a02290b640ad9d7c3942145"
+  },
+  {
+    "path": "src/components/privateImageOptions.mjs",
+    "sha256": "9799178d201af8a89528ad2299518c06d01499ca064d2a1018946bc835e5db3a"
+  },
+  {
+    "path": "scripts/imageAccessProbe.mjs",
+    "sha256": "daf123340d41fc43597fa777167397e4ac01f3a0fb3ce07fe4193d26a4f5141f"
+  },
+  {
+    "path": "scripts/google-maintenance/auth.mjs",
+    "sha256": "6cbb5e839479083352ca229e78cfb89f2c3d2a215a5d7033c199bf4ce7f5fe69"
+  },
+  {
+    "path": "scripts/google-maintenance/drive-auth.mjs",
+    "sha256": "14ee6f0627acd6af2bbbfaec27d6416f86667274e39ed558593e7ce05bc9360e"
+  },
+  {
+    "path": "scripts/google-maintenance/deploy-gas.mjs",
+    "sha256": "ffca7d7cc83b9d604be7f522a3cf1df50fdc4a84bfbad789385b2b3bc9126c6d"
+  },
+  {
+    "path": "scripts/google-maintenance/drive-privacy.mjs",
+    "sha256": "f7278cc2360ae2cfe4d98fb42df8b393a2a764b30e32dd42376be7e08c6620fe"
+  },
+  {
+    "path": "scripts/google-maintenance/verify-gm-images.mjs",
+    "sha256": "fc633d71a09314ae6618c35ccba81becb277306a2afb45db432f7268ea884600"
+  },
+  {
+    "path": "scripts/google-maintenance/verify-player-images.mjs",
+    "sha256": "d0b2630dc4439f84ce35d47535890bf16ffd9ee308e3cb4ebcc7dc66781ffc49"
+  },
+  {
+    "path": "scripts/google-maintenance/verify-service-images.mjs",
+    "sha256": "8e55a959dffa6dca8e449d3c526cc7ff273674e0e1f6e578ed42f588cb74c710"
+  }
+]
