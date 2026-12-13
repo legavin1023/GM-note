@@ -1,3 +1,4 @@
+import { createImageByteCache } from "./byte-cache.mjs";
 import { callGas, DriveError, TYPES } from "../drive-image-upload/protocol.mjs";
 
 export const MAX_READ_BYTES = 16 * 1024 * 1024;
@@ -98,6 +99,7 @@ export function createImageReadHandler({
   env,
   gas = callGas,
   log = () => {},
+  imageCache = createImageByteCache(),
 }) {
   const required = (k) => {
     const v = env(k);
@@ -161,8 +163,10 @@ export function createImageReadHandler({
       const auth = await client.auth.getUser(token);
       if (auth.error || !auth.data?.user?.id)
         return send(401, "AUTH_INVALID", "로그인 정보가 유효하지 않습니다.");
-      const active = await client.rpc("current_session_is_active"),
-        gm = await client.rpc("current_user_is_gm");
+      const [active, gm] = await Promise.all([
+        client.rpc("current_session_is_active"),
+        client.rpc("current_user_is_gm"),
+      ]);
       if (active.error || gm.error)
         throw new DriveError(
           "PERMISSION_CONFIG",
@@ -234,23 +238,25 @@ export function createImageReadHandler({
       if (visible.data !== true)
         return send(404, "NOT_FOUND", "이미지를 찾을 수 없습니다.");
       stage = "drive";
-      const result = await gas(
-        required("GAS_WEB_APP_URL"),
-        {
-          action: "read",
-          id,
-          secret: required("GAS_SHARED_SECRET"),
-          userId: auth.data.user.id,
-          requestId: crypto.randomUUID(),
-        },
-        { maxResponseBytes: Math.ceil(MAX_READ_BYTES / 3) * 4 + 8192 }
-      );
-      const image = decodeImage(result, id);
+      const { image, mimeType } = await imageCache.read(id, async () => {
+        const result = await gas(
+          required("GAS_WEB_APP_URL"),
+          {
+            action: "read",
+            id,
+            secret: required("GAS_SHARED_SECRET"),
+            userId: auth.data.user.id,
+            requestId: crypto.randomUUID(),
+          },
+          { maxResponseBytes: Math.ceil(MAX_READ_BYTES / 3) * 4 + 8192 }
+        );
+        return { mimeType: result.mimeType, image: decodeImage(result, id) };
+      });
       return new Response(image, {
         status: 200,
         headers: {
           ...headers,
-          "Content-Type": result.mimeType,
+          "Content-Type": mimeType,
           "Content-Length": String(image.byteLength),
           "Content-Disposition": 'inline; filename="image"',
         },

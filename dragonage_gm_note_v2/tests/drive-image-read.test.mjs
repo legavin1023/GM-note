@@ -77,6 +77,7 @@ function harness(options = {}) {
     },
   };
   const handler = createImageReadHandler({
+    imageCache: options.imageCache,
     createClient: (url, key, opts) => {
       calls.push(key === "server-secret" ? "admin-client" : "user-client");
       if (key === "server-secret") {
@@ -467,4 +468,47 @@ test("GAS accepts legacy image above upload limit and rejects above read limit",
   assert.equal(gasFixture({ bytes })().ok, true);
   bytes.length = MAX_READ_BYTES + 1;
   assert.equal(gasFixture({ bytes })().code, "GAS_VALIDATION");
+});
+
+test("warm image reads reuse Drive bytes while checking JWT, registry and RLS every time", async () => {
+  const h = harness();
+  const a = await h.request(),
+    b = await h.request();
+  assert.equal(a.status, 200);
+  assert.equal(b.status, 200);
+  assert.deepEqual(
+    Buffer.from(await a.arrayBuffer()),
+    Buffer.from(await b.arrayBuffer())
+  );
+  assert.equal(h.calls.filter((c) => c === "gas").length, 1);
+  for (const key of [
+    "getUser",
+    "drive_image_assets",
+    "can_read_drive_image_reference",
+  ])
+    assert.equal(h.calls.filter((c) => c === key).length, 2);
+  assert.match(b.headers.get("cache-control"), /no-store/);
+});
+test("a cached image never bypasses logout, inactive account, hidden reference or removed registry", async () => {
+  for (const [flag, status] of [
+    ["invalid", 401],
+    ["inactive", 403],
+    ["denied", 404],
+    ["unregistered", 404],
+  ]) {
+    const options = {},
+      h = harness(options);
+    assert.equal((await h.request()).status, 200);
+    options[flag] = true;
+    assert.equal((await h.request()).status, status);
+    assert.equal(h.calls.filter((c) => c === "gas").length, 1);
+  }
+});
+test("a malformed provider response is not cached and can recover on retry", async () => {
+  const options = { badSignature: true },
+    h = harness(options);
+  assert.notEqual((await h.request()).status, 200);
+  options.badSignature = false;
+  assert.equal((await h.request()).status, 200);
+  assert.equal(h.calls.filter((c) => c === "gas").length, 2);
 });
