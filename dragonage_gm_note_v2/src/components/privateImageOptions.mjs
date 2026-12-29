@@ -12,6 +12,8 @@ export function privateImageOptions(reader) {
         // srcset could bypass the authenticated source. Callers use src only.
         delete attrs.srcset;
         delete attrs.sizes;
+        attrs.loading = attrs.loading || "lazy";
+        attrs.decoding = attrs.decoding || "async";
         return attrs;
       },
     },
@@ -29,7 +31,7 @@ export function privateImageOptions(reader) {
         });
       });
       if (
-        this.$attrs.loading === "lazy" &&
+        this.$attrs.loading !== "eager" &&
         typeof IntersectionObserver !== "undefined"
       ) {
         this.imageObserver = new IntersectionObserver(

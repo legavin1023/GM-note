@@ -287,8 +287,7 @@
 
       <div class="stage-tracker">
         <h4>
-          진행 단계 · {{ team.progress_step || 1 }}단계 /
-          {{ progressStages.length }}
+          현재 시나리오 · {{ progressStageTitle(team.progress_step) }}
         </h4>
         <div v-if="!progressStages.length" class="empty-state">
           등록된 진행 단계가 없습니다.
@@ -440,25 +439,25 @@
             </div>
           </label>
           <div v-if="isGM" class="form-row">
-            <label class="form-label"
-              >진행 단계
-              <input
+            <label class="form-label">
+              진행 시나리오
+              <select
                 v-model.number="editForm.progress_step"
-                type="number"
-                min="1"
-                :max="progressTotal || 1"
                 class="form-input"
-            /></label>
-            <label class="form-label"
-              >전체 단계
-              <input
-                :value="progressTotal"
-                type="number"
-                min="1"
-                :max="progressTotal || 1"
-                readonly
-                class="form-input"
-            /></label>
+                :disabled="!progressStages.length"
+              >
+                <option v-if="!progressStages.length" :value="editForm.progress_step">
+                  시나리오 목록을 불러오는 중입니다
+                </option>
+                <option
+                  v-for="stage in progressStages"
+                  :key="stage.step_number"
+                  :value="Number(stage.step_number)"
+                >
+                  {{ stage.title }}
+                </option>
+              </select>
+            </label>
           </div>
         </div>
         <div class="modal-foot">
@@ -928,6 +927,12 @@ export default {
     },
   },
   methods: {
+    progressStageTitle(step) {
+      return (
+        this.progressStages.find((stage) => Number(stage.step_number) === Number(step))
+          ?.title || "시나리오 확인 불가"
+      );
+    },
     visibleDescription(description) {
       return this.isGM
         ? description || ""

@@ -115,11 +115,47 @@ export function createPrivateImageReader({
   invoke,
   createObjectURL,
   revokeObjectURL,
+  maxConcurrent = 4,
 }) {
   const entries = new Map(),
-    listeners = new Set();
+    listeners = new Set(),
+    queue = [];
+  let running = 0;
   let generation = 0;
   const abort = () => new DOMException("Image request cancelled", "AbortError");
+  // Limit network requests, and remove queued work when its image unmounts.
+  function drain() {
+    while (running < Math.max(1, maxConcurrent) && queue.length) {
+      const job = queue.shift();
+      job.signal.removeEventListener("abort", job.cancel);
+      if (job.signal.aborted) {
+        job.reject(abort());
+        continue;
+      }
+      running++;
+      Promise.resolve()
+        .then(job.run)
+        .then(job.resolve, job.reject)
+        .finally(() => {
+          running--;
+          drain();
+        });
+    }
+  }
+  function schedule(run, signal) {
+    if (signal.aborted) return Promise.reject(abort());
+    return new Promise((resolve, reject) => {
+      const job = { run, signal, resolve, reject, cancel: null };
+      job.cancel = () => {
+        const index = queue.indexOf(job);
+        if (index !== -1) queue.splice(index, 1);
+        reject(abort());
+      };
+      signal.addEventListener("abort", job.cancel, { once: true });
+      queue.push(job);
+      drain();
+    });
+  }
   function dispose(entry) {
     entry.controller.abort();
     if (entry.url) {
@@ -152,11 +188,14 @@ export function createPrivateImageReader({
           throw abort();
         if (error || !data?.session?.access_token)
           throw new Error("로그인이 필요합니다.");
-        const result = await invoke("drive-image-read", {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
-          body: { id },
-          signal: entry.controller.signal,
-        });
+        const result = await schedule(
+          () => invoke("drive-image-read", {
+            headers: { Authorization: `Bearer ${data.session.access_token}` },
+            body: { id },
+            signal: entry.controller.signal,
+          }),
+          entry.controller.signal
+        );
         if (entry.controller.signal.aborted || current !== generation)
           throw abort();
         // Intentionally do not expose server error text, public URLs or tokens.
