@@ -27,6 +27,13 @@
           <span class="nav-icon">◈</span> 시나리오
         </router-link>
         <router-link
+          v-if="isGM && !isPlayerPreview"
+          to="/scenario-stages"
+          class="nav-item nav-scenarios"
+        >
+          <span class="nav-icon">⚙</span> 시나리오 관리
+        </router-link>
+        <router-link
           v-if="playerTeamId && !activePlayerTeamFrozen"
           :to="`/teams/${playerTeamId}`"
           class="nav-item nav-my-team"
@@ -354,6 +361,7 @@ const PAGE_TITLES = {
   characters: "캐릭터 목록",
   "character-detail": "캐릭터 상세",
   scenarios: "시나리오 트래커",
+  "scenario-stages": "시나리오 관리",
   "scenario-npcs": "주요 NPC",
   "npc-feedback": "NPC 평점과 댓글",
   "scenario-detail": "시나리오 상세",

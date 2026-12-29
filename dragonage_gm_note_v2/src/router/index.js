@@ -98,6 +98,12 @@ const routes = [
         component: ScenariosView,
       },
       {
+        path: "scenario-stages",
+        name: "scenario-stages",
+        component: () => import("@/views/ScenarioStagesAdmin.vue"),
+        meta: { requiresAdmin: true },
+      },
+      {
         path: "scenarios/:scenarioId",
         name: "scenario-detail",
         component: ScenarioDetailView,
@@ -197,7 +203,7 @@ router.beforeEach(async (to) => {
     if (isGm) {
       if (store.getters.isPlayerPreview) {
         if (
-          ["master", "teams", "character-detail", "recent-activity"].includes(
+          ["master", "teams", "character-detail", "recent-activity", "scenario-stages"].includes(
             to.name
           )
         ) {
