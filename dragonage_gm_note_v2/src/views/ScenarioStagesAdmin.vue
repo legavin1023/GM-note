@@ -110,16 +110,16 @@ onMounted(load);
 </script>
 
 <style scoped>
-.stage-admin { max-width: 900px; margin: 2rem auto; padding: 1rem; color: #eee; }
+.stage-admin { max-width: 900px; margin: 2rem auto; padding: 1rem; color: var(--ink); }
 .new-stage, .actions, .controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
-.new-stage { padding: 1rem; border: 1px solid #88765a; border-radius: 8px; }
+.new-stage { padding: 1rem; border: 1px solid var(--muted); border-radius: 8px; background: var(--panel); }
 label, .stage-text { display: flex; flex-direction: column; gap: .25rem; }
-input { padding: .45rem; color: #222; background: #fff; border: 1px solid #999; border-radius: 4px; }
+input { padding: .45rem; color: var(--ink); background: var(--panel); border: 1px solid var(--muted); border-radius: 4px; }
 input[type=number] { width: 4rem; }
-button { cursor: pointer; padding: .45rem .7rem; }
+button { cursor: pointer; padding: .45rem .7rem; color: var(--ink); background: var(--panel); border: 1px solid var(--muted); border-radius: 4px; }
 button:disabled { cursor: default; opacity: .55; }
 ol { padding: 0; list-style: none; }
-li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .8rem; border-bottom: 1px solid #88765a; }
-small { color: #c7bdac; }
-.error { color: #ffb3a8; }
+li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .8rem; border-bottom: 1px solid var(--muted); }
+small { color: var(--muted); }
+.error { color: #c34b40; }
 </style>
