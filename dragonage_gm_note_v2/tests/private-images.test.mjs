@@ -248,7 +248,7 @@ const render = new Function(
   "Vue",
   compile(template, { mode: "function", prefixIdentifiers: true }).code
 )(Vue);
-function mount(reader, props = { src: source }) {
+function mount(reader, props = { src: source }, options = { directDrive: false }) {
   const events = [];
   const host = Vue.createRenderer({
     createElement: (type) => ({ type, props: {}, children: [] }),
@@ -276,13 +276,31 @@ function mount(reader, props = { src: source }) {
     nextSibling: () => null,
   });
   const attrs = Vue.reactive({ ...props, onError: (e) => events.push(e) });
-  const component = { ...privateImageOptions(reader), render };
+  const component = { ...privateImageOptions(reader, options), render };
   const app = host.createApp({ render: () => Vue.h(component, attrs) }),
     root = { children: [] };
   app.mount(root);
   return { app, attrs, events, element: root.children[0] };
 }
-test("real Vue component renders only Blob URL while preserving styles, alt and events; blocks srcset", async () => {
+test("default mode starts Drive image immediately and authenticates only after an image error", async () => {
+  const f = fixture(),
+    v = mount(f.reader, { src: source }, {});
+  await Vue.nextTick();
+  assert.equal(v.element.props.src, `${source}&sz=w1600`);
+  assert.equal(v.element.props.loading, "eager");
+  await tick();
+  assert.equal(f.calls.length, 0);
+  v.element.props.onError({ target: v.element });
+  await tick();
+  assert.equal(f.calls.length, 1);
+  assert.equal(v.element.props.src, "blob:private-1");
+  assert.equal(v.events.length, 0);
+  v.element.props.onError({ target: v.element });
+  assert.equal(v.events.length, 1);
+  v.app.unmount();
+});
+
+test("authenticated mode renders only Blob URL while preserving styles, alt and events; blocks srcset", async () => {
   const f = fixture(),
     v = mount(f.reader, {
       src: source,

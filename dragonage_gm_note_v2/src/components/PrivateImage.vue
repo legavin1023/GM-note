@@ -5,7 +5,7 @@
     :title="imageError || imageAttrs.title"
     :aria-busy="Boolean(src && !imageUrl && !imageError)"
     :data-image-error="imageError ? 'true' : undefined"
-    @error="$emit('error', $event)"
+    @error="handleImageError($event)"
     @load="$emit('load', $event)"
   />
 </template>

@@ -1,5 +1,7 @@
+import { imageSource } from "../services/privateImageReader.mjs";
+
 // Kept independent of Vue globals so lifecycle/race behavior can be tested.
-export function privateImageOptions(reader) {
+export function privateImageOptions(reader, { directDrive = true } = {}) {
   return {
     name: "PrivateImage",
     inheritAttrs: false,
@@ -12,7 +14,7 @@ export function privateImageOptions(reader) {
         // srcset could bypass the authenticated source. Callers use src only.
         delete attrs.srcset;
         delete attrs.sizes;
-        attrs.loading = attrs.loading || "lazy";
+        attrs.loading = attrs.loading || "eager";
         attrs.decoding = attrs.decoding || "async";
         return attrs;
       },
@@ -31,7 +33,7 @@ export function privateImageOptions(reader) {
         });
       });
       if (
-        this.$attrs.loading !== "eager" &&
+        this.$attrs.loading === "lazy" &&
         typeof IntersectionObserver !== "undefined"
       ) {
         this.imageObserver = new IntersectionObserver(
@@ -63,14 +65,29 @@ export function privateImageOptions(reader) {
       },
     },
     methods: {
-      async loadPrivateImage() {
+      handleImageError(event) {
+        if (this.imageDirect) {
+          this.loadPrivateImage(true);
+          return;
+        }
+        this.$emit("error", event);
+      },
+      async loadPrivateImage(authenticated = false) {
         const sequence = ++this.imageSequence;
         this.imageUrl = undefined;
         this.imageError = "";
         this.imageLease?.release();
         this.imageLease = null;
+        this.imageDirect = false;
         if (!this.imageActive || this.imageStopped || !this.src) return;
         try {
+          const source = imageSource(this.src);
+          if (directDrive && !authenticated && source.kind === "drive") {
+            // Start the actual image request immediately; no sharing probe.
+            this.imageDirect = true;
+            this.imageUrl = `https://drive.google.com/thumbnail?id=${source.id}&sz=w1600`;
+            return;
+          }
           const lease = reader.acquire(this.src);
           this.imageLease = lease;
           const url = await lease.promise;

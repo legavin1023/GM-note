@@ -114,9 +114,12 @@ BEGIN
 
   -- Stage primary keys and the unique (team_id, step_number) separately.
   v_offset := greatest(v_n, v_new_n) + 1000;
-  UPDATE public.progress_stages SET step_number = step_number + v_offset;
   UPDATE public.progress_stages
-    SET step_number = (v_map->>(step_number - v_offset)::text)::integer;
+    SET step_number = step_number + v_offset
+    WHERE step_number BETWEEN 1 AND v_n;
+  UPDATE public.progress_stages
+    SET step_number = (v_map->>(step_number - v_offset)::text)::integer
+    WHERE step_number BETWEEN v_offset + 1 AND v_offset + v_n;
   v_idx := 0;
   FOR v_item IN SELECT value FROM jsonb_array_elements(p_stages) LOOP
     v_idx := v_idx + 1;
